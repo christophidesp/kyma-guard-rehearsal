@@ -294,7 +294,11 @@ export function guard(files, patterns, { designed = [], overrides = [], author =
     rows.push(row);
   }
   // A pull request that changes the check's own files (approved patterns, the guard) needs the designer.
-  if (kymaChanged) {
+  // The designer (or her stand-in) opening it is the approval itself: Studio's Install opens these.
+  const authorDecides = author && decidersToday(patterns, now).all.some((d) => d.github?.toLowerCase() === String(author).toLowerCase());
+  if (kymaChanged && authorDecides) {
+    rows.push({ file: '.kyma/patterns.json', lines: [1], missing: [], status: 'approved', why: `Approved patterns, changed by ${decidersToday(patterns, now).all.find((d) => d.github?.toLowerCase() === String(author).toLowerCase()).name}.` });
+  } else if (kymaChanged) {
     const o = accepted.find((x) => !x.file || x.file === '.kyma');
     rows.push(o ? { file: '.kyma/patterns.json', lines: [1], missing: [], status: 'overridden', why: `Changes the design check itself. Overridden by ${o.name}: "${o.reason}"`, override: o }
       : { file: '.kyma/patterns.json', lines: [1], missing: ['The design check\'s own files changed: approved patterns change in Kyma Studio'], status: 'needs-design', why: 'Changes the design check itself: approved patterns change in Kyma Studio, then are installed again.' });
