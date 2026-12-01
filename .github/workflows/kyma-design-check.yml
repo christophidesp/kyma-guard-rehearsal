@@ -1,0 +1,40 @@
+# Kyma design check: does new UI come from a design, or from a pattern the designer approved?
+# Installed by Kyma (npm run host -- install-guard). The required check is the commit status
+# "Kyma / Design check" that this workflow sets on the pull request's head commit.
+name: Design check
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  issue_comment:
+    types: [created, edited]
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: write
+  statuses: write
+
+concurrency:
+  group: kyma-design-check-${{ github.event.pull_request.number || github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  design-check:
+    # On comments: only "/kyma override …" on a pull request starts a re-check.
+    if: github.event_name == 'pull_request' || (github.event.issue.pull_request && startsWith(github.event.comment.body, '/kyma override'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event_name == 'issue_comment' && format('refs/pull/{0}/head', github.event.issue.number) || '' }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: TypeScript for the guard's parser
+        run: npm install --prefix .kyma/.deps --no-save --no-audit --no-fund --silent typescript@5
+      - name: Check
+        run: node .kyma/guard.mjs ci
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
