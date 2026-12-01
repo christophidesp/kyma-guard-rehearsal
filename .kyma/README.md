@@ -17,4 +17,5 @@ To get past **Needs design**: change the code, have the designer approve the pat
     /kyma override BatchesTable.tsx: Fixes a production bug; resizing goes to design next week.
 
 The author of a pull request can never override it. Do not edit these files by hand: patterns are approved in
-Kyma Studio and installed again.
+Kyma Studio and installed again. A pull request that changes `patterns.json` or `figma.json` needs the designer.
+Protect `.kyma/` and `.github/workflows/` with CODEOWNERS, so changes to the check itself get a review.
