@@ -230,7 +230,12 @@ export function decidersToday(patterns, now = new Date()) {
 /** A /kyma override comment: "/kyma override [File.tsx|all]: reason". */
 export function parseOverride(body) {
   const m = String(body ?? '').match(/^\/kyma override(?:\s+([\w./-]+\.tsx|all))?\s*[:\-—]\s*([\s\S]+)$/m);
-  return m ? { file: !m[1] || m[1] === 'all' ? null : m[1], reason: m[2].trim() } : null;
+  if (!m) return null;
+  // Studio adds "Follow up by 2026-12-15, owner Panos." on its own line (d-08).
+  let reason = m[2].trim(), followUpBy = null, owner = null;
+  const f = reason.match(/\n\s*Follow up by (\d{4}-\d{2}-\d{2})(?:,\s*owner\s+([^.\n]+))?\.?\s*$/i);
+  if (f) { reason = reason.slice(0, f.index).trim(); followUpBy = f[1]; owner = f[2]?.trim() ?? null; }
+  return { file: !m[1] || m[1] === 'all' ? null : m[1], reason, ...(followUpBy ? { followUpBy, owner } : {}) };
 }
 export const MIN_REASON = 20; // placeholder (open question 27)
 
@@ -269,15 +274,21 @@ export function guard(files, patterns, { designed = [], overrides = [], author =
     const missing = [...j.uses.filter((u) => !u.ok).sort((a, b) => (RANK[a.kind] ?? 2) - (RANK[b.kind] ?? 2)).map((u) => u.why), ...(j.layout && !j.layout.ok ? [j.layout.why] : [])]
       .sort((a, b) => (/^Page layout/.test(a) ? 2 : 0) - (/^Page layout/.test(b) ? 2 : 0));
     const flag = f.facts.flagged ? 'Behind a feature flag: still checked. ' : '';
-    const row = { file: f.path, lines: lines.length ? lines : [1], missing };
+    // What Studio needs to act on a row: each missing thing as data, and the changed code it is on.
+    const items = [...j.uses.filter((u) => !u.ok).map(({ kind, part, capability, prop, why, lines: ls }) => ({ kind, part, capability: capability ?? null, prop: prop ?? null, why, lines: ls })),
+      ...(j.layout && !j.layout.ok ? [{ kind: 'layout', signature: j.layout.signature, why: j.layout.why, lines: [] }] : [])];
+    const src = f.source?.split('\n') ?? [];
+    const code = [...new Set(items.flatMap((i) => i.lines))].sort((a, b) => a - b).slice(0, 8).map((l) => ({ line: l, text: (src[l - 1] ?? '').trim().slice(0, 160) }));
+    const row = { file: f.path, lines: lines.length ? lines : [1], missing, items, code };
     if (work && work.driftClean !== false) {
       Object.assign(row, { status: 'designed', why: `Matches the Figma frame${work.frames.length > 1 ? 's' : ''} ${work.frames.join(', ')}.` });
     } else if (missing.length) {
       const o = accepted.find((x) => !x.file || x.file === f.path || f.path.endsWith(`/${x.file}`));
       const first = missing[0] + (missing.length > 1 ? ` (and ${missing.length - 1} more)` : '') + '.';
       if (o) {
-        const due = new Date(new Date(o.at ?? now).getTime() + followUpDays * 864e5).toISOString();
-        Object.assign(row, { status: 'overridden', why: `${flag}${first} Overridden by ${o.name}: "${o.reason}" Follow up by ${shortDate(due)}.`, override: { ...o, followUpBy: due } });
+        const due = o.followUpBy ? new Date(`${o.followUpBy}T12:00:00Z`).toISOString() : new Date(new Date(o.at ?? now).getTime() + followUpDays * 864e5).toISOString();
+        const owner = o.owner ?? decidersToday(patterns, now).designer?.name ?? o.name;
+        Object.assign(row, { status: 'overridden', why: `${flag}${first} Overridden by ${o.name}: "${o.reason}" Follow up by ${shortDate(due)}, owner ${owner}.`, override: { ...o, followUpBy: due, owner } });
       } else Object.assign(row, { status: 'needs-design', why: `${flag}${first}` });
       if (work && work.driftClean === false) row.why = `The Figma frames and the code differ. ${row.why}`;
     } else {
@@ -309,6 +320,16 @@ export function guard(files, patterns, { designed = [], overrides = [], author =
 
 // ---------- the PR comment (d-01 to d-05, d-09, d-10) ----------
 export const MARKER = '<!-- kyma-guard -->';
+export function resultData(r) {
+  return { commit: r.commit, asOf: r.asOf, passed: r.passed, blocking: r.blocking,
+    rows: r.rows.map(({ file, status, why, lines, missing, items, code, override }) => ({ file, status, why, lines: [...lines], missing, items: items ?? [], code: code ?? [], override: override ?? null })),
+    refused: r.refused.map(({ by, why, file }) => ({ by, why, file })), ask: r.deciders.ask?.name ?? null };
+}
+/** The result a guard comment carries, or null. */
+export function readResult(body) {
+  const m = String(body ?? '').match(/<!-- kyma-guard-result ([A-Za-z0-9+/=]+) -->/);
+  try { return m ? JSON.parse(Buffer.from(m[1], 'base64').toString('utf8')) : null; } catch { return null; }
+}
 const LABEL = { 'needs-design': '🟠 Needs design', approved: '✅ Approved pattern', designed: '✅ Designed', overridden: '🟣 Overridden' };
 const ORDER = { 'needs-design': 0, overridden: 1, designed: 2, approved: 3 };
 function ranges(lines) {
@@ -345,6 +366,8 @@ export function commentMarkdown(result, { repoUrl = null, sha = null, patternsUr
   for (const x of result.refused) L.push(`> Override by @${x.by} not accepted: ${x.why}.`);
   if (result.refused.length) L.push('');
   L.push(`<sub>Checked ${String(result.commit).slice(0, 7) || 'this commit'} against approved patterns as of ${result.asOf ? shortDate(result.asOf) : 'today'}.</sub>`);
+  // The same result as data, for Kyma Studio's Design check (base64: the JSON may contain "-->").
+  L.push('', `<!-- kyma-guard-result ${Buffer.from(JSON.stringify(resultData(result))).toString('base64')} -->`);
   return L.join('\n');
 }
 
@@ -422,7 +445,7 @@ export function prepare(root, base, patterns) {
     const before = baseSrc(rel);
     const baseLayout = before == null ? undefined : facts(abs, before, { layoutElements: patterns.layoutElements ?? [] }).layout;
     // A new file: every line is new, and its layout is judged.
-    out.push({ path: rel, facts: f, changed: before == null ? 'all' : changed, baseLayout: before == null ? null : baseLayout });
+    out.push({ path: rel, facts: f, source: fs.readFileSync(abs, 'utf8'), changed: before == null ? 'all' : changed, baseLayout: before == null ? null : baseLayout });
   }
   return out;
 }
