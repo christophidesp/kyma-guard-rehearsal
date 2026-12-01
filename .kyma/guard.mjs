@@ -449,12 +449,18 @@ async function ci() {
   let installedOnBase = true;
   try { execFileSync('git', ['-C', root, 'cat-file', '-e', `origin/${pr.base.ref}:.kyma/patterns.json`], { stdio: 'ignore' }); } catch { installedOnBase = false; }
   let touchesKyma = false;
-  if (installedOnBase) try { touchesKyma = execFileSync('git', ['-C', root, 'diff', '--name-only', `origin/${pr.base.ref}...HEAD`, '--', '.kyma'], { encoding: 'utf8' }).trim().length > 0; } catch { /* first install */ }
+  // Only the files that hold approvals: changing the guard's own code, like the workflow, is a matter for
+  // code review (protect .kyma/ and .github/ with CODEOWNERS).
+  if (installedOnBase) try { touchesKyma = execFileSync('git', ['-C', root, 'diff', '--name-only', `origin/${pr.base.ref}...HEAD`, '--', '.kyma/patterns.json', '.kyma/figma.json'], { encoding: 'utf8' }).trim().length > 0; } catch { /* first install */ }
   const designed = Object.entries(figma.work ?? {}).map(([name, w]) => ({ name, frames: Object.keys(w.frames ?? {}), files: w.files ?? [], driftClean: w.driftClean ?? null }));
   const files = prepare(root, `origin/${pr.base.ref}`, patterns);
   const comments = [];
   for (let page = 1; page < 20; page++) { const c = await gh(`${api}/issues/${pr.number}/comments?per_page=100&page=${page}`); comments.push(...c); if (c.length < 100) break; }
-  const overrides = comments.map((c) => { const o = parseOverride(c.body); return o && { ...o, by: c.user.login, at: c.created_at }; }).filter(Boolean);
+  // Overrides come from conversation comments and from reviews (Files changed → Review changes).
+  const reviews = [];
+  for (let page = 1; page < 20; page++) { const r = await gh(`${api}/pulls/${pr.number}/reviews?per_page=100&page=${page}`); if (!Array.isArray(r)) break; reviews.push(...r); if (r.length < 100) break; }
+  const overrides = [...comments.map((c) => ({ body: c.body, by: c.user.login, at: c.created_at })), ...reviews.map((r) => ({ body: r.body, by: r.user.login, at: r.submitted_at }))]
+    .map((c) => { const o = parseOverride(c.body); return o && { ...o, by: c.by, at: c.at }; }).filter(Boolean);
   const result = guard(files, patterns, { designed, overrides, author: pr.user.login, commit: pr.head.sha, kymaChanged: touchesKyma });
   const repoUrl = `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}`;
   const md = commentMarkdown(result, { repoUrl, sha: pr.head.sha, patternsUrl: patterns.patternsUrl ?? `${repoUrl}/blob/${pr.base.ref}/.kyma/patterns.json` });
