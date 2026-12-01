@@ -1,0 +1,245 @@
+{
+  "version": 1,
+  "host": "rehearsal",
+  "asOf": "2026-12-01T13:17:15.879Z",
+  "deciders": [
+    {
+      "name": "Panos",
+      "github": "christophidesp",
+      "role": "designer"
+    }
+  ],
+  "layoutElements": [
+    "PageContainer",
+    "NavBar",
+    "PageBody",
+    "MainCenteredContainer",
+    "ResizablePanelGroup",
+    "ResizablePanel"
+  ],
+  "rawElements": {
+    "button": {
+      "part": "Buttons",
+      "primitive": "Button"
+    },
+    "a": {
+      "part": "Buttons",
+      "primitive": "LinkButton"
+    },
+    "input": {
+      "part": "Input",
+      "primitive": "Input"
+    },
+    "table": {
+      "part": "Table",
+      "primitive": "Table"
+    },
+    "h1": {
+      "part": "PageHeader",
+      "primitive": "PageTitle"
+    },
+    "h2": {
+      "part": "Paragraph",
+      "primitive": "Header2"
+    },
+    "p": {
+      "part": "Paragraph",
+      "primitive": "Paragraph"
+    },
+    "label": {
+      "part": "Input",
+      "primitive": "Label"
+    }
+  },
+  "parts": {
+    "Badge": {
+      "elements": [
+        "RunStatusBadge"
+      ],
+      "capabilities": {},
+      "props": [
+        "RunStatusBadge.status"
+      ],
+      "compositions": []
+    },
+    "Buttons": {
+      "elements": [
+        "Button",
+        "LinkButton"
+      ],
+      "capabilities": {},
+      "props": [
+        "Button.type",
+        "Button.variant",
+        "LinkButton.to",
+        "LinkButton.variant"
+      ],
+      "compositions": []
+    },
+    "Checkbox": {
+      "elements": [
+        "Checkbox"
+      ],
+      "capabilities": {},
+      "props": [
+        "Checkbox.checked",
+        "Checkbox.label",
+        "Checkbox.onChange"
+      ],
+      "compositions": []
+    },
+    "Input": {
+      "elements": [
+        "Input",
+        "Label"
+      ],
+      "capabilities": {},
+      "props": [
+        "Input.onChange",
+        "Input.value",
+        "Label.htmlFor"
+      ],
+      "compositions": []
+    },
+    "PageHeader": {
+      "elements": [
+        "NavBar",
+        "PageTitle",
+        "PageAccessories"
+      ],
+      "capabilities": {},
+      "props": [],
+      "compositions": []
+    },
+    "PageLayout": {
+      "elements": [
+        "PageContainer",
+        "PageBody",
+        "MainCenteredContainer"
+      ],
+      "capabilities": {},
+      "props": [
+        "PageBody.scrollable"
+      ],
+      "compositions": []
+    },
+    "Pagination": {
+      "elements": [
+        "PaginationControls"
+      ],
+      "capabilities": {},
+      "props": [
+        "PaginationControls.onPage",
+        "PaginationControls.page",
+        "PaginationControls.pages"
+      ],
+      "compositions": []
+    },
+    "Paragraph": {
+      "elements": [
+        "Paragraph",
+        "Header2"
+      ],
+      "capabilities": {},
+      "props": [
+        "Paragraph.variant"
+      ],
+      "compositions": []
+    },
+    "Popover": {
+      "elements": [
+        "PopoverMenuItem"
+      ],
+      "capabilities": {},
+      "props": [
+        "PopoverMenuItem.variant"
+      ],
+      "compositions": []
+    },
+    "Resizable": {
+      "elements": [
+        "ResizablePanelGroup",
+        "ResizablePanel"
+      ],
+      "capabilities": {},
+      "props": [
+        "ResizablePanel.defaultSize"
+      ],
+      "compositions": []
+    },
+    "Table": {
+      "elements": [
+        "Table",
+        "TableHeader",
+        "TableBody",
+        "TableRow",
+        "TableHeaderCell",
+        "TableCell",
+        "TableCellMenu",
+        "TableBlankRow"
+      ],
+      "capabilities": {
+        "sorting": {
+          "status": "approved",
+          "approvedBy": "Panos",
+          "approvedAt": "2026-12-01T13:17:15.879Z",
+          "source": "existing code",
+          "example": "apps/webapp/app/routes/runs.tsx",
+          "uses": 3
+        },
+        "row menu": {
+          "status": "approved",
+          "approvedBy": "Panos",
+          "approvedAt": "2026-12-01T13:17:15.879Z",
+          "source": "existing code",
+          "example": "apps/webapp/app/routes/runs.tsx",
+          "uses": 3
+        }
+      },
+      "props": [
+        "Table.variant",
+        "TableBlankRow.colSpan",
+        "TableCell.alignment",
+        "TableCell.to",
+        "TableCellMenu.label",
+        "TableHeaderCell.alignment",
+        "TableRow.to"
+      ],
+      "compositions": []
+    }
+  },
+  "layouts": {
+    "PageContainer(NavBar, PageBody(ResizablePanelGroup(ResizablePanel ×2)))": {
+      "status": "approved",
+      "approvedBy": "Panos",
+      "approvedAt": "2026-12-01T13:17:15.879Z",
+      "source": "existing code",
+      "name": null,
+      "examples": [
+        "apps/webapp/app/routes/run.tsx"
+      ]
+    },
+    "PageContainer(NavBar, PageBody)": {
+      "status": "approved",
+      "approvedBy": "Panos",
+      "approvedAt": "2026-12-01T13:17:15.879Z",
+      "source": "existing code",
+      "name": null,
+      "examples": [
+        "apps/webapp/app/routes/runs.tsx",
+        "apps/webapp/app/routes/tasks.tsx"
+      ]
+    },
+    "PageContainer(NavBar, PageBody(MainCenteredContainer))": {
+      "status": "approved",
+      "approvedBy": "Panos",
+      "approvedAt": "2026-12-01T13:17:15.879Z",
+      "source": "existing code",
+      "name": null,
+      "examples": [
+        "apps/webapp/app/routes/settings.tsx"
+      ]
+    }
+  },
+  "componentsDir": "apps/webapp/app/components/primitives"
+}
