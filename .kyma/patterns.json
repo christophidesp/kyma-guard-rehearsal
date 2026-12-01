@@ -1,7 +1,7 @@
 {
   "version": 1,
   "host": "rehearsal",
-  "asOf": "2026-12-01T13:17:15.879Z",
+  "asOf": "2026-12-01T20:29:52.617Z",
   "deciders": [
     {
       "name": "Panos",
@@ -188,12 +188,15 @@
           "uses": 3
         },
         "row menu": {
-          "status": "approved",
+          "status": "removed",
           "approvedBy": "Panos",
           "approvedAt": "2026-12-01T13:17:15.879Z",
           "source": "existing code",
           "example": "apps/webapp/app/routes/runs.tsx",
-          "uses": 3
+          "uses": 3,
+          "removedBy": "Panos",
+          "removedAt": "2026-12-01T20:29:52.617Z",
+          "removedWhy": "Test to check pattern installation"
         }
       },
       "props": [
