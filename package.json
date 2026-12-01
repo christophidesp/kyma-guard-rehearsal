@@ -1,0 +1,11 @@
+{
+  "name": "kyma-guard-rehearsal",
+  "private": true,
+  "description": "A small app shaped like trigger.dev's webapp, for rehearsing Kyma's design check.",
+  "workspaces": ["apps/*"],
+  "scripts": {
+    "dev": "npm run dev -w apps/webapp",
+    "build": "npm run build -w apps/webapp",
+    "typecheck": "npm run typecheck -w apps/webapp"
+  }
+}

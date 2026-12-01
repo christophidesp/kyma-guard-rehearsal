@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+/* Palette: raw values. Never used directly in components: use the semantic tokens below. */
+@theme {
+  --font-sans: "Geist", "Inter", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --color-charcoal-100: #e8e9ec;
+  --color-charcoal-400: #878c99;
+  --color-charcoal-550: #5f6570;
+  --color-charcoal-650: #2c3034;
+  --color-charcoal-700: #272a2e;
+  --color-charcoal-750: #212327;
+  --color-charcoal-800: #1a1b1f;
+  --color-charcoal-850: #15171a;
+  --color-charcoal-900: #121317;
+  --color-lavender-400: #9c84f9;
+  --color-lavender-600: #6a3cf7;
+  --color-mint-500: #28bf5c;
+  --color-amber-500: #f5a623;
+  --color-rose-600: #e11d48;
+  --color-sky-500: #3b82f6;
+  --color-white: #ffffff;
+}
+
+/* Semantic tokens: what components use. Themes re-map these only. */
+@theme {
+  --color-background-deep: var(--color-charcoal-900);
+  --color-background-dimmed: var(--color-charcoal-850);
+  --color-background-bright: var(--color-charcoal-800);
+  --color-background-hover: var(--color-charcoal-750);
+  --color-background-raised: var(--color-charcoal-700);
+  --color-grid-bright: var(--color-charcoal-650);
+  --color-text-bright: var(--color-charcoal-100);
+  --color-text-dimmed: var(--color-charcoal-400);
+  --color-text-faint: var(--color-charcoal-550);
+  --color-text-link: var(--color-lavender-400);
+  --color-accent-fill: var(--color-lavender-600);
+  --color-success: var(--color-mint-500);
+  --color-warning: var(--color-amber-500);
+  --color-error: var(--color-rose-600);
+  --color-pending: var(--color-sky-500);
+  --color-runs: var(--color-sky-500);
+  --color-tasks: var(--color-lavender-400);
+}
+
+[data-theme="light"] {
+  --color-background-deep: #f6f6f8;
+  --color-background-dimmed: #eeeff2;
+  --color-background-bright: #ffffff;
+  --color-background-hover: #ebecf0;
+  --color-background-raised: #e4e5ea;
+  --color-grid-bright: #d9dbe1;
+  --color-text-bright: #121317;
+  --color-text-dimmed: #565c66;
+  --color-text-faint: #7c828c;
+}
