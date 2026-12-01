@@ -28,7 +28,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          ref: ${{ github.event_name == 'issue_comment' && format('refs/pull/{0}/head', github.event.issue.number) || '' }}
+          # On a comment, the pull request merged into its base, as on pull_request: the guard and the
+          # approved patterns come from the base, the changes from the pull request.
+          ref: ${{ github.event_name == 'issue_comment' && format('refs/pull/{0}/merge', github.event.issue.number) || '' }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
