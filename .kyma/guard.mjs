@@ -458,9 +458,14 @@ async function ci() {
   const result = guard(files, patterns, { designed, overrides, author: pr.user.login, commit: pr.head.sha, kymaChanged: touchesKyma });
   const repoUrl = `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}`;
   const md = commentMarkdown(result, { repoUrl, sha: pr.head.sha, patternsUrl: patterns.patternsUrl ?? `${repoUrl}/blob/${pr.base.ref}/.kyma/patterns.json` });
+  // The status is what branch protection reads, so a comment GitHub refuses (permissions, a fork) never
+  // stops it: the result also goes to the job summary.
   const mine = comments.find((c) => c.body?.startsWith(MARKER));
-  if (mine) await gh(`${api}/issues/comments/${mine.id}`, { method: 'PATCH', body: { body: md } });
-  else await gh(`${api}/issues/${pr.number}/comments`, { method: 'POST', body: { body: md } });
+  let commentError = null;
+  try {
+    if (mine) await gh(`${api}/issues/comments/${mine.id}`, { method: 'PATCH', body: { body: md } });
+    else await gh(`${api}/issues/${pr.number}/comments`, { method: 'POST', body: { body: md } });
+  } catch (e) { commentError = e; console.error(`The comment could not be posted (${e.message.split(':').slice(0, 2).join(':')}). Give the workflow pull-requests: write.`); }
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md.replace(MARKER, '') + '\n');
   fs.writeFileSync(path.join(root, 'kyma-guard.json'), JSON.stringify(result, (k, v) => (v instanceof Set ? [...v] : v), 2));
   // The required check is this commit status, not the job: a run started by an override comment runs on
@@ -472,6 +477,7 @@ async function ci() {
     target_url: `${repoUrl}/pull/${pr.number}`,
   } });
   console.log(md.replace(MARKER, ''));
+  if (commentError) process.exitCode = 2;
 }
 export const STATUS_CONTEXT = 'Kyma / Design check';
 
