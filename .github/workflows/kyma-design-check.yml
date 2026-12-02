@@ -40,7 +40,7 @@ jobs:
         with:
           node-version: 22
       - name: TypeScript for the guard's parser
-        run: npm install --prefix .kyma/.deps --no-save --no-audit --no-fund --silent typescript@5
+        run: npm install --prefix .kyma --no-save --no-audit --no-fund --silent typescript@5
       - name: Check
         run: node .kyma/guard.mjs ci
         env:

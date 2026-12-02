@@ -17,6 +17,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { checkSource, voiceNouns } from './check.js';
 
 // ---------- TypeScript, from the host or from .kyma/.deps ----------
 let ts;
@@ -34,6 +35,8 @@ function typescript(root) {
 // ---------- capabilities: behaviour named for people ----------
 // A prop or a composition is turned into a capability name people recognise ("column resizing"). The
 // rules are general, not per host; anything they do not name is still judged, under its own name.
+// The appearance rules that block: colours the themes cannot re-map. Others are notes.
+export const BLOCKING_APPEARANCE = new Set(['raw-colour', 'palette-class']);
 const PLAIN_PROPS = new Set(['key', 'ref', 'className', 'style', 'id', 'children', 'title', 'role', 'tabIndex', 'as', 'asChild']);
 const CAP_PROP_RULES = [
   [/resiz|colwidth|columnwidth|minwidth|maxwidth/i, 'column resizing'],
@@ -128,6 +131,11 @@ export function partIndex(patterns) {
 const approvedNote = (x) => (x?.approvedBy ? `approved by ${x.approvedBy}${x.approvedAt ? `, ${shortDate(x.approvedAt)}` : ''}` : 'approved');
 export const shortDate = (iso) => { const d = new Date(iso); return Number.isNaN(+d) ? String(iso) : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }); };
 const isApproved = (x) => x && x.status === 'approved';
+/** Props are entries like capabilities; an older list of names counts as approved. */
+export function propEntry(P, key) {
+  if (Array.isArray(P?.props)) return P.props.includes(key) ? { status: 'approved' } : null;
+  return P?.props?.[key] ?? null;
+}
 
 /**
  * What one file uses on the changed lines, judged against the registry.
@@ -180,7 +188,8 @@ export function judgeFile(f, patterns, changed, { baseLayout = undefined } = {})
       const cap = collectionLike(el.tag) ? capabilityOfProp(pr.name) : null;
       if (cap) { add(capUse(part, p, cap, pr.line)); continue; }
       const key = `${el.tag}.${pr.name}`;
-      if ((p.props ?? []).includes(key)) continue;
+      const pe = propEntry(p, key);
+      if (isApproved(pe)) { add({ part, prop: key, ok: true, kind: 'prop', note: approvedNote(pe), figma: pe.figma ?? null, lines: [pr.line] }); continue; }
       add({ part, prop: key, ok: false, kind: 'prop', why: `${part}: ${humanize(pr.name)} (${key}) is not an approved pattern yet`, lines: [pr.line] });
     }
   }
@@ -188,7 +197,7 @@ export function judgeFile(f, patterns, changed, { baseLayout = undefined } = {})
   let layout = null;
   if (f.layout && baseLayout !== f.layout && (changed === 'all' || baseLayout !== undefined)) {
     const L = patterns.layouts?.[f.layout];
-    layout = isApproved(L) ? { ok: true, signature: f.layout, name: L.name ?? layoutName(L), note: approvedNote(L) }
+    layout = isApproved(L) ? { ok: true, signature: f.layout, name: L.name ?? layoutName(L), note: approvedNote(L), figma: L.figma ?? null }
       : { ok: false, signature: f.layout, why: `Page layout: ${describeLayout(f.layout, patterns)} is not an approved pattern yet` };
   }
   return { uses: uses.map(({ k, ...u }) => u), layout };
@@ -214,7 +223,7 @@ export function layoutName(L) {
 }
 function capUse(part, p, capability, line) {
   const c = p?.capabilities?.[capability];
-  return isApproved(c) ? { part, capability, ok: true, kind: 'capability', note: approvedNote(c), lines: [line] }
+  return isApproved(c) ? { part, capability, ok: true, kind: 'capability', note: approvedNote(c), figma: c.figma ?? null, lines: [line] }
     : { part, capability, ok: false, kind: 'capability', why: `${part}: ${capability} is not an approved pattern yet`, lines: [line] };
 }
 
@@ -266,20 +275,25 @@ export function guard(files, patterns, { designed = [], overrides = [], author =
   const rows = [];
   for (const f of files) {
     const j = judgeFile(f.facts, patterns, f.changed, { baseLayout: f.baseLayout });
+    // Appearance (docs/host-patterns.md): off-system colours block; the rest of `host check` are notes.
+    for (const a of f.appearance ?? []) {
+      if (BLOCKING_APPEARANCE.has(a.rule)) j.uses.push({ part: 'Appearance', kind: 'appearance', ok: false, why: `Appearance: ${a.message}`, fix: a.fix, lines: [a.line] });
+    }
+    const notes = (f.appearance ?? []).filter((a) => !BLOCKING_APPEARANCE.has(a.rule)).map((a) => ({ line: a.line, message: a.message, fix: a.fix, area: a.area }));
     const lines = [...new Set([...j.uses.flatMap((u) => u.lines), ...(j.layout ? [] : [])])].sort((a, b) => a - b);
-    if (!j.uses.length && !j.layout) continue; // no UI on the changed lines
+    if (!j.uses.length && !j.layout && !notes.length) continue; // no UI on the changed lines
     const work = designed.find((w) => (w.files ?? []).includes(f.path));
     // Named capabilities first ("Table: column resizing"), then hand-built parts, layouts, then raw props.
-    const RANK = { capability: 0, 'hand-built': 1, composition: 3, prop: 4 };
+    const RANK = { capability: 0, 'hand-built': 1, appearance: 2, composition: 3, prop: 4 };
     const missing = [...j.uses.filter((u) => !u.ok).sort((a, b) => (RANK[a.kind] ?? 2) - (RANK[b.kind] ?? 2)).map((u) => u.why), ...(j.layout && !j.layout.ok ? [j.layout.why] : [])]
       .sort((a, b) => (/^Page layout/.test(a) ? 2 : 0) - (/^Page layout/.test(b) ? 2 : 0));
     const flag = f.facts.flagged ? 'Behind a feature flag: still checked. ' : '';
     // What Studio needs to act on a row: each missing thing as data, and the changed code it is on.
-    const items = [...j.uses.filter((u) => !u.ok).map(({ kind, part, capability, prop, why, lines: ls }) => ({ kind, part, capability: capability ?? null, prop: prop ?? null, why, lines: ls })),
+    const items = [...j.uses.filter((u) => !u.ok).map(({ kind, part, capability, prop, why, fix, lines: ls }) => ({ kind, part, capability: capability ?? null, prop: prop ?? null, why, ...(fix ? { fix } : {}), lines: ls })),
       ...(j.layout && !j.layout.ok ? [{ kind: 'layout', signature: j.layout.signature, why: j.layout.why, lines: [] }] : [])];
     const src = f.source?.split('\n') ?? [];
     const code = [...new Set(items.flatMap((i) => i.lines))].sort((a, b) => a - b).slice(0, 8).map((l) => ({ line: l, text: (src[l - 1] ?? '').trim().slice(0, 160) }));
-    const row = { file: f.path, lines: lines.length ? lines : [1], missing, items, code };
+    const row = { file: f.path, lines: lines.length ? lines : [1], missing, items, code, notes };
     if (work && work.driftClean !== false) {
       Object.assign(row, { status: 'designed', why: `Matches the Figma frame${work.frames.length > 1 ? 's' : ''} ${work.frames.join(', ')}.` });
     } else if (missing.length) {
@@ -302,7 +316,8 @@ export function guard(files, patterns, { designed = [], overrides = [], author =
       const bits = shown.map(([p, v]) => `${p}${v.caps.size ? ` with ${[...v.caps].join(' and ')}` : ''}`);
       if (j.layout?.ok) bits.unshift(j.layout.name);
       const note = (j.layout?.ok && j.layout.note) || Object.values(parts).find((v) => v.note)?.note || 'approved';
-      Object.assign(row, { status: 'approved', why: `${flag}${bits.join('; ')}, ${note}.` });
+      const frames = [...new Set([j.layout?.figma?.url, ...j.uses.filter((u) => u.ok).map((u) => u.figma?.url)].filter(Boolean))];
+      Object.assign(row, { status: 'approved', why: `${flag}${bits.join('; ')}, ${note}.`, figma: frames });
     }
     rows.push(row);
   }
@@ -324,7 +339,7 @@ export function guard(files, patterns, { designed = [], overrides = [], author =
 export const MARKER = '<!-- kyma-guard -->';
 export function resultData(r) {
   return { commit: r.commit, asOf: r.asOf, passed: r.passed, blocking: r.blocking,
-    rows: r.rows.map(({ file, status, why, lines, missing, items, code, override }) => ({ file, status, why, lines: [...lines], missing, items: items ?? [], code: code ?? [], override: override ?? null })),
+    rows: r.rows.map(({ file, status, why, lines, missing, items, code, override, notes, figma }) => ({ file, status, why, lines: [...lines], missing, items: items ?? [], code: code ?? [], override: override ?? null, notes: notes ?? [], figma: figma ?? [] })),
     refused: r.refused.map(({ by, why, file }) => ({ by, why, file })), ask: r.deciders.ask?.name ?? null };
 }
 /** A "This is wrong" report (d-04): "/kyma wrong File.tsx: what the check got wrong". */
@@ -357,12 +372,22 @@ export function commentMarkdown(result, { repoUrl = null, sha = null, patternsUr
   else {
     L.push('| Status | File | Why | Changed lines |', '| --- | --- | --- | --- |');
     for (const r of [...result.rows].sort((a, b) => ORDER[a.status] - ORDER[b.status] || a.file.localeCompare(b.file))) {
-      L.push(`| ${LABEL[r.status]} | ${name(r)} | ${r.why.replace(/\|/g, '\\|')} | ${ranges(r.lines).map((x) => link(r.file, x)).join(', ')} |`);
+      const why = r.why.replace(/\|/g, '\\|') + (r.figma?.length ? ` ${r.figma.map((u, i) => `[Figma${r.figma.length > 1 ? ` ${i + 1}` : ''}](${u})`).join(' ')}` : '');
+      L.push(`| ${LABEL[r.status]} | ${name(r)} | ${why} | ${ranges(r.lines).map((x) => link(r.file, x)).join(', ')} |`);
     }
     L.push('');
   }
+  const notes = result.rows.flatMap((r) => (r.notes ?? []).map((x) => ({ ...x, file: r.file })));
+  if (notes.length) {
+    L.push('<details><summary>Also noticed (not blocking)</summary>', '');
+    for (const x of notes.slice(0, 12)) L.push(`- ${name(x)}:${x.line} ${x.message}. ${x.fix ?? ''}`.trim());
+    if (notes.length > 12) L.push(`- and ${notes.length - 12} more.`);
+    L.push('', '</details>', '');
+  }
   for (const r of result.rows.filter((x) => x.status === 'needs-design')) {
-    L.push(`**${name(r)}: ${r.missing[0]}.**`, '1. Remove or replace it and push again.', `2. Ask ${askName} to approve it as a pattern, or to override.`, '');
+    const looks = r.items?.[0]?.kind === 'appearance';
+    L.push(`**${name(r)}: ${r.missing[0]}.**`, looks ? `1. ${r.items[0].fix ?? 'Use the system\'s tokens'} and push again.` : '1. Remove or replace it and push again.',
+      looks ? `2. Or ask ${askName} to override.` : `2. Ask ${askName} to approve it as a pattern, or to override.`, '');
   }
   if (n) {
     L.push(`Urgent fix? Ask ${askName} to override; it takes one sentence.`);
@@ -389,7 +414,7 @@ export function seedPatterns(allFacts, { host, parts, layoutElements, rawElement
   for (const [part, els] of Object.entries(parts)) for (const e of els) byElement.set(e, part);
   const status = approveAll ? { status: 'approved', approvedBy: by, approvedAt: at, source: 'existing code' } : { status: 'proposed' };
   const out = { version: 1, host, asOf: at, deciders, layoutElements, rawElements, parts: {}, layouts: {} };
-  for (const [part, els] of Object.entries(parts)) out.parts[part] = { elements: els, capabilities: {}, props: [], compositions: [] };
+  for (const [part, els] of Object.entries(parts)) out.parts[part] = { elements: els, capabilities: {}, props: {}, compositions: [] };
   const ex = (f) => path.relative(root, f.file);
   for (const f of allFacts) {
     for (const el of f.elements) {
@@ -402,7 +427,7 @@ export function seedPatterns(allFacts, { host, parts, layoutElements, rawElement
           if (PLAIN_PROPS.has(pr.name)) { const c = pr.name === 'className' && collectionLike(el.tag) && capabilityOfProp('className', pr.value); if (c) capAt(part, c); continue; }
           const cap = collectionLike(el.tag) ? capabilityOfProp(pr.name) : null;
           if (cap) capAt(part, cap);
-          else if (!P.props.includes(`${el.tag}.${pr.name}`)) P.props.push(`${el.tag}.${pr.name}`);
+          else (P.props[`${el.tag}.${pr.name}`] ??= { ...status, example: ex(f), uses: 0 }).uses++;
         }
       }
       if (/^[A-Z]/.test(el.tag)) {
@@ -418,8 +443,8 @@ export function seedPatterns(allFacts, { host, parts, layoutElements, rawElement
       if (L.examples.length < 3) L.examples.push(ex(f));
     }
   }
-  for (const P of Object.values(out.parts)) { P.props.sort(); P.compositions.sort(); }
-  for (const [part, P] of Object.entries(out.parts)) if (!Object.keys(P.capabilities).length && !P.props.length && !allFacts.some((f) => f.elements.some((e) => byElement.get(e.tag) === part))) delete out.parts[part];
+  for (const P of Object.values(out.parts)) { P.props = Object.fromEntries(Object.entries(P.props).sort(([a], [b]) => a.localeCompare(b))); P.compositions.sort(); }
+  for (const [part, P] of Object.entries(out.parts)) if (!Object.keys(P.capabilities).length && !Object.keys(P.props).length && !allFacts.some((f) => f.elements.some((e) => byElement.get(e.tag) === part))) delete out.parts[part];
   return out;
 }
 
@@ -441,7 +466,15 @@ export function changedFiles(root, base) {
 }
 
 /** Facts for every changed file, with the base version's layout so an unchanged layout is not judged. */
-export function prepare(root, base, patterns) {
+/** `host check`'s findings on the changed lines, for the appearance part of a pattern. */
+export function appearanceOf(rel, src, changed, host) {
+  if (!host?.profile) return [];
+  const voice = voiceNouns(host.voiceMd ?? '');
+  const all = checkSource(rel, src, { profile: host.profile, map: host.map ?? {}, voice });
+  return all.filter((f) => f.area === 'system' && f.rule !== 'raw-element' && (changed === 'all' || changed.has(f.line)))
+    .map(({ line, rule, area, message, fix, severity }) => ({ line, rule, area, message, fix, severity }));
+}
+export function prepare(root, base, patterns, host = null) {
   const { files, baseSrc } = changedFiles(root, base);
   const out = [];
   for (const [rel, changed] of files) {
@@ -453,7 +486,9 @@ export function prepare(root, base, patterns) {
     const before = baseSrc(rel);
     const baseLayout = before == null ? undefined : facts(abs, before, { layoutElements: patterns.layoutElements ?? [] }).layout;
     // A new file: every line is new, and its layout is judged.
-    out.push({ path: rel, facts: f, source: fs.readFileSync(abs, 'utf8'), changed: before == null ? 'all' : changed, baseLayout: before == null ? null : baseLayout });
+    const source = fs.readFileSync(abs, 'utf8');
+    const ch = before == null ? 'all' : changed;
+    out.push({ path: rel, facts: f, source, changed: ch, baseLayout: before == null ? null : baseLayout, appearance: appearanceOf(rel, source, ch, host) });
   }
   return out;
 }
@@ -480,6 +515,8 @@ async function ci() {
   };
   const patterns = fromBase('patterns.json');
   const figma = fromBase('figma.json', {});
+  const host = { profile: fromBase('host.json', null), map: fromBase('map.json', {}) };
+  try { host.voiceMd = execFileSync('git', ['-C', root, 'show', `origin/${pr.base.ref}:.kyma/voice.md`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { host.voiceMd = ''; }
   // The pull request that first installs the check has nothing on the base branch to compare against.
   let installedOnBase = true;
   try { execFileSync('git', ['-C', root, 'cat-file', '-e', `origin/${pr.base.ref}:.kyma/patterns.json`], { stdio: 'ignore' }); } catch { installedOnBase = false; }
@@ -488,7 +525,7 @@ async function ci() {
   // code review (protect .kyma/ and .github/ with CODEOWNERS).
   if (installedOnBase) try { touchesKyma = execFileSync('git', ['-C', root, 'diff', '--name-only', `origin/${pr.base.ref}...HEAD`, '--', '.kyma/patterns.json', '.kyma/figma.json'], { encoding: 'utf8' }).trim().length > 0; } catch { /* first install */ }
   const designed = Object.entries(figma.work ?? {}).map(([name, w]) => ({ name, frames: Object.keys(w.frames ?? {}), files: w.files ?? [], driftClean: w.driftClean ?? null }));
-  const files = prepare(root, `origin/${pr.base.ref}`, patterns);
+  const files = prepare(root, `origin/${pr.base.ref}`, patterns, host);
   const comments = [];
   for (let page = 1; page < 20; page++) { const c = await gh(`${api}/issues/${pr.number}/comments?per_page=100&page=${page}`); comments.push(...c); if (c.length < 100) break; }
   // Overrides come from conversation comments and from reviews (Files changed → Review changes).
