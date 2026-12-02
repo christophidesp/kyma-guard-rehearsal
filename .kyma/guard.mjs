@@ -407,11 +407,18 @@ export function commentMarkdown(result, { repoUrl = null, sha = null, patternsUr
     L.push('', '</details>', '');
   }
   for (const r of result.rows.filter((x) => x.status === 'needs-design')) {
-    const kind = r.items?.[0]?.kind;
-    const steps = kind === 'appearance' ? [`1. ${r.items[0].fix ?? 'Use the system\'s tokens'} and push again.`, `2. Or ask ${askName} to override.`]
-      : kind === 'part-change' ? ['1. Undo the change to the part and push again.', `2. Or have it designed: ${askName} links the Figma frames, or overrides.`]
-      : ['1. Remove or replace it and push again.', `2. Ask ${askName} to approve it as a pattern, or to override.`];
-    L.push(`**${name(r)}: ${r.missing[0]}.**`, ...steps, '');
+    // Every reason, each with what fixes it; a single reason keeps the short form.
+    const fixOf = (it) => (it.kind === 'appearance' ? `${it.fix ?? 'Use the system\'s tokens'}, or ask ${askName} to override.`
+      : it.kind === 'part-change' ? `Undo the change to the part, or have it designed: ${askName} links the Figma frames, or overrides.`
+      : it.kind === 'hand-built' ? `Use the part instead, or ask ${askName} to override.`
+      : `Remove or replace it, or ask ${askName} to approve it as a pattern, or to override.`);
+    const items = r.items?.length ? r.items : r.missing.map((why) => ({ why, kind: 'capability' }));
+    if (items.length === 1) L.push(`**${name(r)}: ${items[0].why}.**`, fixOf(items[0]), '');
+    else {
+      L.push(`**${name(r)} needs design for ${items.length} reasons:**`);
+      items.forEach((it, i) => L.push(`${i + 1}. ${it.why}. ${fixOf(it)}`));
+      L.push('');
+    }
   }
   if (n) {
     L.push(`Urgent fix? Ask ${askName} to override; it takes one sentence.`);
