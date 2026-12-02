@@ -105,7 +105,15 @@ export function facts(file, src, { layoutElements = [] } = {}) {
     T.forEachChild(n, (c) => visit(c, parents, layoutParent));
   };
   visit(sf, [], null);
-  return { file, elements, layout: layoutSignature(layoutTree), flagged };
+  // Exported components and their line ranges, so a change to a part can name what changed.
+  const components = [];
+  for (const st of sf.statements) {
+    const exported = st.modifiers?.some((m) => m.kind === T.SyntaxKind.ExportKeyword);
+    if (!exported) continue;
+    if (T.isFunctionDeclaration(st) && st.name) components.push({ name: st.name.text, line: line(st), endLine: endLine(st) });
+    if (T.isVariableStatement(st)) for (const d of st.declarationList.declarations) if (T.isIdentifier(d.name)) components.push({ name: d.name.text, line: line(st), endLine: endLine(st) });
+  }
+  return { file, elements, layout: layoutSignature(layoutTree), flagged, components };
 }
 
 /** "NavBar > PageBody > ResizablePanelGroup(ResizablePanel ×3)": stable, readable, comparable. */
@@ -221,6 +229,19 @@ export function layoutName(L) {
   const base = path.basename(ex).replace(/\.tsx$/, '').replace(/^_?(app\.)?/, '').replace(/[._$]+/g, ' ').trim();
   return `${base.charAt(0).toUpperCase()}${base.slice(1)} page layout`;
 }
+/**
+ * A change to a part file: Needs design when it touches what the part renders (JSX, class names),
+ * because every page that uses the part changes with it. Logic and types do not count.
+ */
+export function partChange(f) {
+  const hit = (a, b) => f.changed === 'all' || [...Array(b - a + 1).keys()].some((i) => f.changed.has(a + i));
+  const rendered = f.facts.elements.filter((el) => hit(el.line, el.endLine) || el.props.some((p) => hit(p.line, p.endLine)));
+  if (!rendered.length) return { uses: [], layout: null };
+  const part = path.basename(f.facts.file).replace(/\.tsx$/, '');
+  const comps = [...new Set(f.facts.components?.filter((c) => rendered.some((el) => el.line >= c.line && el.endLine <= c.endLine)).map((c) => c.name) ?? [])];
+  const lines = [...new Set(rendered.map((el) => el.props.find((p) => hit(p.line, p.endLine))?.line ?? el.line))].sort((a, b) => a - b);
+  return { uses: [{ part, kind: 'part-change', ok: false, why: `${part}: a shared part changed${comps.length ? ` (${comps.join(', ')})` : ''}, so every page that uses it changes`, lines }], layout: null };
+}
 function capUse(part, p, capability, line) {
   const c = p?.capabilities?.[capability];
   return isApproved(c) ? { part, capability, ok: true, kind: 'capability', note: approvedNote(c), figma: c.figma ?? null, lines: [line] }
@@ -274,7 +295,8 @@ export function guard(files, patterns, { designed = [], overrides = [], author =
   const { ok: accepted, refused } = acceptOverrides(overrides, patterns, { author, now });
   const rows = [];
   for (const f of files) {
-    const j = judgeFile(f.facts, patterns, f.changed, { baseLayout: f.baseLayout });
+    // A part renders raw elements by design; what matters is that its rendered output changed at all.
+    const j = f.isPart ? partChange(f) : judgeFile(f.facts, patterns, f.changed, { baseLayout: f.baseLayout });
     // Appearance (docs/host-patterns.md): off-system colours block; the rest of `host check` are notes.
     for (const a of f.appearance ?? []) {
       if (BLOCKING_APPEARANCE.has(a.rule)) j.uses.push({ part: 'Appearance', kind: 'appearance', ok: false, why: `Appearance: ${a.message}`, fix: a.fix, lines: [a.line] });
@@ -284,7 +306,7 @@ export function guard(files, patterns, { designed = [], overrides = [], author =
     if (!j.uses.length && !j.layout && !notes.length) continue; // no UI on the changed lines
     const work = designed.find((w) => (w.files ?? []).includes(f.path));
     // Named capabilities first ("Table: column resizing"), then hand-built parts, layouts, then raw props.
-    const RANK = { capability: 0, 'hand-built': 1, appearance: 2, composition: 3, prop: 4 };
+    const RANK = { 'part-change': 0, capability: 0, 'hand-built': 1, appearance: 2, composition: 3, prop: 4 };
     const missing = [...j.uses.filter((u) => !u.ok).sort((a, b) => (RANK[a.kind] ?? 2) - (RANK[b.kind] ?? 2)).map((u) => u.why), ...(j.layout && !j.layout.ok ? [j.layout.why] : [])]
       .sort((a, b) => (/^Page layout/.test(a) ? 2 : 0) - (/^Page layout/.test(b) ? 2 : 0));
     const flag = f.facts.flagged ? 'Behind a feature flag: still checked. ' : '';
@@ -385,9 +407,11 @@ export function commentMarkdown(result, { repoUrl = null, sha = null, patternsUr
     L.push('', '</details>', '');
   }
   for (const r of result.rows.filter((x) => x.status === 'needs-design')) {
-    const looks = r.items?.[0]?.kind === 'appearance';
-    L.push(`**${name(r)}: ${r.missing[0]}.**`, looks ? `1. ${r.items[0].fix ?? 'Use the system\'s tokens'} and push again.` : '1. Remove or replace it and push again.',
-      looks ? `2. Or ask ${askName} to override.` : `2. Ask ${askName} to approve it as a pattern, or to override.`, '');
+    const kind = r.items?.[0]?.kind;
+    const steps = kind === 'appearance' ? [`1. ${r.items[0].fix ?? 'Use the system\'s tokens'} and push again.`, `2. Or ask ${askName} to override.`]
+      : kind === 'part-change' ? ['1. Undo the change to the part and push again.', `2. Or have it designed: ${askName} links the Figma frames, or overrides.`]
+      : ['1. Remove or replace it and push again.', `2. Ask ${askName} to approve it as a pattern, or to override.`];
+    L.push(`**${name(r)}: ${r.missing[0]}.**`, ...steps, '');
   }
   if (n) {
     L.push(`Urgent fix? Ask ${askName} to override; it takes one sentence.`);
@@ -467,10 +491,10 @@ export function changedFiles(root, base) {
 
 /** Facts for every changed file, with the base version's layout so an unchanged layout is not judged. */
 /** `host check`'s findings on the changed lines, for the appearance part of a pattern. */
-export function appearanceOf(rel, src, changed, host) {
+export function appearanceOf(rel, src, changed, host, { isPart = false } = {}) {
   if (!host?.profile) return [];
   const voice = voiceNouns(host.voiceMd ?? '');
-  const all = checkSource(rel, src, { profile: host.profile, map: host.map ?? {}, voice });
+  const all = checkSource(rel, src, { profile: host.profile, map: host.map ?? {}, voice, isPrimitive: isPart });
   return all.filter((f) => f.area === 'system' && f.rule !== 'raw-element' && (changed === 'all' || changed.has(f.line)))
     .map(({ line, rule, area, message, fix, severity }) => ({ line, rule, area, message, fix, severity }));
 }
@@ -478,8 +502,8 @@ export function prepare(root, base, patterns, host = null) {
   const { files, baseSrc } = changedFiles(root, base);
   const out = [];
   for (const [rel, changed] of files) {
-    // The parts themselves are the system: a change there shows up where a page uses it.
-    if (patterns.componentsDir && rel.startsWith(`${patterns.componentsDir.replace(/\/$/, '')}/`)) continue;
+    // A part (a primitive file) is judged differently: what it renders is shared by every page.
+    const isPart = !!patterns.componentsDir && rel.startsWith(`${patterns.componentsDir.replace(/\/$/, '')}/`);
     const abs = path.join(root, rel);
     if (!fs.existsSync(abs)) continue;
     const f = facts(abs, fs.readFileSync(abs, 'utf8'), { layoutElements: patterns.layoutElements ?? [] });
@@ -488,7 +512,7 @@ export function prepare(root, base, patterns, host = null) {
     // A new file: every line is new, and its layout is judged.
     const source = fs.readFileSync(abs, 'utf8');
     const ch = before == null ? 'all' : changed;
-    out.push({ path: rel, facts: f, source, changed: ch, baseLayout: before == null ? null : baseLayout, appearance: appearanceOf(rel, source, ch, host) });
+    out.push({ path: rel, facts: f, source, changed: ch, baseLayout: before == null ? null : baseLayout, isPart, appearance: appearanceOf(rel, source, ch, host, { isPart }) });
   }
   return out;
 }
