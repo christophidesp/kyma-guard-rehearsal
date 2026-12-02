@@ -57,9 +57,14 @@
         "RunStatusBadge"
       ],
       "capabilities": {},
-      "props": [
-        "RunStatusBadge.status"
-      ],
+      "props": {
+        "RunStatusBadge.status": {
+          "status": "approved",
+          "approvedBy": "Panos",
+          "approvedAt": "2026-12-01T13:17:15.879Z",
+          "source": "existing code"
+        }
+      },
       "compositions": []
     },
     "Buttons": {
@@ -68,12 +73,32 @@
         "LinkButton"
       ],
       "capabilities": {},
-      "props": [
-        "Button.type",
-        "Button.variant",
-        "LinkButton.to",
-        "LinkButton.variant"
-      ],
+      "props": {
+        "Button.type": {
+          "status": "approved",
+          "approvedBy": "Panos",
+          "approvedAt": "2026-12-01T13:17:15.879Z",
+          "source": "existing code"
+        },
+        "Button.variant": {
+          "status": "approved",
+          "approvedBy": "Panos",
+          "approvedAt": "2026-12-01T13:17:15.879Z",
+          "source": "existing code"
+        },
+        "LinkButton.to": {
+          "status": "approved",
+          "approvedBy": "Panos",
+          "approvedAt": "2026-12-01T13:17:15.879Z",
+          "source": "existing code"
+        },
+        "LinkButton.variant": {
+          "status": "approved",
+          "approvedBy": "Panos",
+          "approvedAt": "2026-12-01T13:17:15.879Z",
+          "source": "existing code"
+        }
+      },
       "compositions": []
     },
     "Checkbox": {
@@ -81,11 +106,26 @@
         "Checkbox"
       ],
       "capabilities": {},
-      "props": [
-        "Checkbox.checked",
-        "Checkbox.label",
-        "Checkbox.onChange"
-      ],
+      "props": {
+        "Checkbox.checked": {
+          "status": "approved",
+          "approvedBy": "Panos",
+          "approvedAt": "2026-12-01T13:17:15.879Z",
+          "source": "existing code"
+        },
+        "Checkbox.label": {
+          "status": "approved",
+          "approvedBy": "Panos",
+          "approvedAt": "2026-12-01T13:17:15.879Z",
+          "source": "existing code"
+        },
+        "Checkbox.onChange": {
+          "status": "approved",
+          "approvedBy": "Panos",
+          "approvedAt": "2026-12-01T13:17:15.879Z",
+          "source": "existing code"
+        }
+      },
       "compositions": []
     },
     "Input": {
@@ -94,11 +134,26 @@
         "Label"
       ],
       "capabilities": {},
-      "props": [
-        "Input.onChange",
-        "Input.value",
-        "Label.htmlFor"
-      ],
+      "props": {
+        "Input.onChange": {
+          "status": "approved",
+          "approvedBy": "Panos",
+          "approvedAt": "2026-12-01T13:17:15.879Z",
+          "source": "existing code"
+        },
+        "Input.value": {
+          "status": "approved",
+          "approvedBy": "Panos",
+          "approvedAt": "2026-12-01T13:17:15.879Z",
+          "source": "existing code"
+        },
+        "Label.htmlFor": {
+          "status": "approved",
+          "approvedBy": "Panos",
+          "approvedAt": "2026-12-01T13:17:15.879Z",
+          "source": "existing code"
+        }
+      },
       "compositions": []
     },
     "PageHeader": {
@@ -108,7 +163,7 @@
         "PageAccessories"
       ],
       "capabilities": {},
-      "props": [],
+      "props": {},
       "compositions": []
     },
     "PageLayout": {
@@ -118,9 +173,14 @@
         "MainCenteredContainer"
       ],
       "capabilities": {},
-      "props": [
-        "PageBody.scrollable"
-      ],
+      "props": {
+        "PageBody.scrollable": {
+          "status": "approved",
+          "approvedBy": "Panos",
+          "approvedAt": "2026-12-01T13:17:15.879Z",
+          "source": "existing code"
+        }
+      },
       "compositions": []
     },
     "Pagination": {
@@ -128,11 +188,26 @@
         "PaginationControls"
       ],
       "capabilities": {},
-      "props": [
-        "PaginationControls.onPage",
-        "PaginationControls.page",
-        "PaginationControls.pages"
-      ],
+      "props": {
+        "PaginationControls.onPage": {
+          "status": "approved",
+          "approvedBy": "Panos",
+          "approvedAt": "2026-12-01T13:17:15.879Z",
+          "source": "existing code"
+        },
+        "PaginationControls.page": {
+          "status": "approved",
+          "approvedBy": "Panos",
+          "approvedAt": "2026-12-01T13:17:15.879Z",
+          "source": "existing code"
+        },
+        "PaginationControls.pages": {
+          "status": "approved",
+          "approvedBy": "Panos",
+          "approvedAt": "2026-12-01T13:17:15.879Z",
+          "source": "existing code"
+        }
+      },
       "compositions": []
     },
     "Paragraph": {
@@ -141,9 +216,14 @@
         "Header2"
       ],
       "capabilities": {},
-      "props": [
-        "Paragraph.variant"
-      ],
+      "props": {
+        "Paragraph.variant": {
+          "status": "approved",
+          "approvedBy": "Panos",
+          "approvedAt": "2026-12-01T13:17:15.879Z",
+          "source": "existing code"
+        }
+      },
       "compositions": []
     },
     "Popover": {
@@ -151,9 +231,14 @@
         "PopoverMenuItem"
       ],
       "capabilities": {},
-      "props": [
-        "PopoverMenuItem.variant"
-      ],
+      "props": {
+        "PopoverMenuItem.variant": {
+          "status": "approved",
+          "approvedBy": "Panos",
+          "approvedAt": "2026-12-01T13:17:15.879Z",
+          "source": "existing code"
+        }
+      },
       "compositions": []
     },
     "Resizable": {
@@ -162,9 +247,14 @@
         "ResizablePanel"
       ],
       "capabilities": {},
-      "props": [
-        "ResizablePanel.defaultSize"
-      ],
+      "props": {
+        "ResizablePanel.defaultSize": {
+          "status": "approved",
+          "approvedBy": "Panos",
+          "approvedAt": "2026-12-01T13:17:15.879Z",
+          "source": "existing code"
+        }
+      },
       "compositions": []
     },
     "Table": {
@@ -199,20 +289,55 @@
           "removedWhy": "Test to check pattern installation"
         }
       },
-      "props": [
-        "Table.variant",
-        "TableBlankRow.colSpan",
-        "TableCell.alignment",
-        "TableCell.to",
-        "TableCellMenu.label",
-        "TableHeaderCell.alignment",
-        "TableRow.to"
-      ],
+      "props": {
+        "Table.variant": {
+          "status": "approved",
+          "approvedBy": "Panos",
+          "approvedAt": "2026-12-01T13:17:15.879Z",
+          "source": "existing code"
+        },
+        "TableBlankRow.colSpan": {
+          "status": "approved",
+          "approvedBy": "Panos",
+          "approvedAt": "2026-12-01T13:17:15.879Z",
+          "source": "existing code"
+        },
+        "TableCell.alignment": {
+          "status": "approved",
+          "approvedBy": "Panos",
+          "approvedAt": "2026-12-01T13:17:15.879Z",
+          "source": "existing code"
+        },
+        "TableCell.to": {
+          "status": "approved",
+          "approvedBy": "Panos",
+          "approvedAt": "2026-12-01T13:17:15.879Z",
+          "source": "existing code"
+        },
+        "TableCellMenu.label": {
+          "status": "approved",
+          "approvedBy": "Panos",
+          "approvedAt": "2026-12-01T13:17:15.879Z",
+          "source": "existing code"
+        },
+        "TableHeaderCell.alignment": {
+          "status": "approved",
+          "approvedBy": "Panos",
+          "approvedAt": "2026-12-01T13:17:15.879Z",
+          "source": "existing code"
+        },
+        "TableRow.to": {
+          "status": "approved",
+          "approvedBy": "Panos",
+          "approvedAt": "2026-12-01T13:17:15.879Z",
+          "source": "existing code"
+        }
+      },
       "compositions": []
     }
   },
   "layouts": {
-    "PageContainer(NavBar, PageBody(ResizablePanelGroup(ResizablePanel ×2)))": {
+    "PageContainer(NavBar, PageBody(ResizablePanelGroup(ResizablePanel \u00d72)))": {
       "status": "approved",
       "approvedBy": "Panos",
       "approvedAt": "2026-12-01T13:17:15.879Z",

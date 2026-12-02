@@ -1,0 +1,38 @@
+{
+  "$description": "The rehearsal host: Relay, a small app shaped like trigger.dev's webapp, in christophidesp/kyma-guard-rehearsal. For rehearsing the design check; not trigger.dev code.",
+  "theme": "trigger",
+  "layoutElements": [
+    "PageContainer",
+    "NavBar",
+    "PageBody",
+    "MainCenteredContainer",
+    "ResizablePanelGroup",
+    "ResizablePanel"
+  ],
+  "rawElements": {
+    "button": "Button (Buttons.tsx)",
+    "a": "LinkButton",
+    "input": "Input",
+    "table": "Table",
+    "h1": "PageTitle",
+    "h2": "Header2",
+    "p": "Paragraph",
+    "label": "Label"
+  },
+  "deciders": [
+    {
+      "name": "Panos",
+      "github": "christophidesp",
+      "role": "designer"
+    }
+  ],
+  "rules": [
+    "Semantic colour utilities only (bg-background-bright, text-text-dimmed, border-grid-bright); never palette classes or hex.",
+    "Use a primitive whenever one exists."
+  ],
+  "verify": [
+    "npm run typecheck",
+    "npm run dev (http://localhost:5173)"
+  ],
+  "repoUrl": "https://github.com/christophidesp/kyma-guard-rehearsal"
+}
