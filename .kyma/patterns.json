@@ -1,7 +1,7 @@
 {
   "version": 1,
   "host": "rehearsal",
-  "asOf": "2026-12-01T20:29:52.617Z",
+  "asOf": "2026-12-02T11:56:01.681Z",
   "deciders": [
     {
       "name": "Panos",
@@ -60,6 +60,8 @@
       "props": {
         "RunStatusBadge.status": {
           "status": "approved",
+          "example": "apps/webapp/app/routes/run.tsx",
+          "uses": 2,
           "approvedBy": "Panos",
           "approvedAt": "2026-12-01T13:17:15.879Z",
           "source": "existing code"
@@ -76,24 +78,32 @@
       "props": {
         "Button.type": {
           "status": "approved",
+          "example": "apps/webapp/app/routes/settings.tsx",
+          "uses": 1,
           "approvedBy": "Panos",
           "approvedAt": "2026-12-01T13:17:15.879Z",
           "source": "existing code"
         },
         "Button.variant": {
           "status": "approved",
+          "example": "apps/webapp/app/routes/settings.tsx",
+          "uses": 1,
           "approvedBy": "Panos",
           "approvedAt": "2026-12-01T13:17:15.879Z",
           "source": "existing code"
         },
         "LinkButton.to": {
           "status": "approved",
+          "example": "apps/webapp/app/routes/runs.tsx",
+          "uses": 1,
           "approvedBy": "Panos",
           "approvedAt": "2026-12-01T13:17:15.879Z",
           "source": "existing code"
         },
         "LinkButton.variant": {
           "status": "approved",
+          "example": "apps/webapp/app/routes/runs.tsx",
+          "uses": 1,
           "approvedBy": "Panos",
           "approvedAt": "2026-12-01T13:17:15.879Z",
           "source": "existing code"
@@ -109,18 +119,24 @@
       "props": {
         "Checkbox.checked": {
           "status": "approved",
+          "example": "apps/webapp/app/routes/settings.tsx",
+          "uses": 1,
           "approvedBy": "Panos",
           "approvedAt": "2026-12-01T13:17:15.879Z",
           "source": "existing code"
         },
         "Checkbox.label": {
           "status": "approved",
+          "example": "apps/webapp/app/routes/settings.tsx",
+          "uses": 1,
           "approvedBy": "Panos",
           "approvedAt": "2026-12-01T13:17:15.879Z",
           "source": "existing code"
         },
         "Checkbox.onChange": {
           "status": "approved",
+          "example": "apps/webapp/app/routes/settings.tsx",
+          "uses": 1,
           "approvedBy": "Panos",
           "approvedAt": "2026-12-01T13:17:15.879Z",
           "source": "existing code"
@@ -137,18 +153,24 @@
       "props": {
         "Input.onChange": {
           "status": "approved",
+          "example": "apps/webapp/app/routes/settings.tsx",
+          "uses": 1,
           "approvedBy": "Panos",
           "approvedAt": "2026-12-01T13:17:15.879Z",
           "source": "existing code"
         },
         "Input.value": {
           "status": "approved",
+          "example": "apps/webapp/app/routes/settings.tsx",
+          "uses": 1,
           "approvedBy": "Panos",
           "approvedAt": "2026-12-01T13:17:15.879Z",
           "source": "existing code"
         },
         "Label.htmlFor": {
           "status": "approved",
+          "example": "apps/webapp/app/routes/settings.tsx",
+          "uses": 1,
           "approvedBy": "Panos",
           "approvedAt": "2026-12-01T13:17:15.879Z",
           "source": "existing code"
@@ -176,6 +198,8 @@
       "props": {
         "PageBody.scrollable": {
           "status": "approved",
+          "example": "apps/webapp/app/routes/run.tsx",
+          "uses": 1,
           "approvedBy": "Panos",
           "approvedAt": "2026-12-01T13:17:15.879Z",
           "source": "existing code"
@@ -191,18 +215,24 @@
       "props": {
         "PaginationControls.onPage": {
           "status": "approved",
+          "example": "apps/webapp/app/routes/runs.tsx",
+          "uses": 1,
           "approvedBy": "Panos",
           "approvedAt": "2026-12-01T13:17:15.879Z",
           "source": "existing code"
         },
         "PaginationControls.page": {
           "status": "approved",
+          "example": "apps/webapp/app/routes/runs.tsx",
+          "uses": 1,
           "approvedBy": "Panos",
           "approvedAt": "2026-12-01T13:17:15.879Z",
           "source": "existing code"
         },
         "PaginationControls.pages": {
           "status": "approved",
+          "example": "apps/webapp/app/routes/runs.tsx",
+          "uses": 1,
           "approvedBy": "Panos",
           "approvedAt": "2026-12-01T13:17:15.879Z",
           "source": "existing code"
@@ -219,6 +249,8 @@
       "props": {
         "Paragraph.variant": {
           "status": "approved",
+          "example": "apps/webapp/app/routes/run.tsx",
+          "uses": 3,
           "approvedBy": "Panos",
           "approvedAt": "2026-12-01T13:17:15.879Z",
           "source": "existing code"
@@ -234,6 +266,8 @@
       "props": {
         "PopoverMenuItem.variant": {
           "status": "approved",
+          "example": "apps/webapp/app/routes/runs.tsx",
+          "uses": 1,
           "approvedBy": "Panos",
           "approvedAt": "2026-12-01T13:17:15.879Z",
           "source": "existing code"
@@ -250,6 +284,8 @@
       "props": {
         "ResizablePanel.defaultSize": {
           "status": "approved",
+          "example": "apps/webapp/app/routes/run.tsx",
+          "uses": 2,
           "approvedBy": "Panos",
           "approvedAt": "2026-12-01T13:17:15.879Z",
           "source": "existing code"
@@ -292,42 +328,56 @@
       "props": {
         "Table.variant": {
           "status": "approved",
+          "example": "apps/webapp/app/routes/runs.tsx",
+          "uses": 2,
           "approvedBy": "Panos",
           "approvedAt": "2026-12-01T13:17:15.879Z",
           "source": "existing code"
         },
         "TableBlankRow.colSpan": {
           "status": "approved",
+          "example": "apps/webapp/app/routes/runs.tsx",
+          "uses": 1,
           "approvedBy": "Panos",
           "approvedAt": "2026-12-01T13:17:15.879Z",
           "source": "existing code"
         },
         "TableCell.alignment": {
           "status": "approved",
+          "example": "apps/webapp/app/routes/runs.tsx",
+          "uses": 3,
           "approvedBy": "Panos",
           "approvedAt": "2026-12-01T13:17:15.879Z",
           "source": "existing code"
         },
         "TableCell.to": {
           "status": "approved",
+          "example": "apps/webapp/app/routes/runs.tsx",
+          "uses": 1,
           "approvedBy": "Panos",
           "approvedAt": "2026-12-01T13:17:15.879Z",
           "source": "existing code"
         },
         "TableCellMenu.label": {
           "status": "approved",
+          "example": "apps/webapp/app/routes/runs.tsx",
+          "uses": 1,
           "approvedBy": "Panos",
           "approvedAt": "2026-12-01T13:17:15.879Z",
           "source": "existing code"
         },
         "TableHeaderCell.alignment": {
           "status": "approved",
+          "example": "apps/webapp/app/routes/runs.tsx",
+          "uses": 3,
           "approvedBy": "Panos",
           "approvedAt": "2026-12-01T13:17:15.879Z",
           "source": "existing code"
         },
         "TableRow.to": {
           "status": "approved",
+          "example": "apps/webapp/app/routes/runs.tsx",
+          "uses": 1,
           "approvedBy": "Panos",
           "approvedAt": "2026-12-01T13:17:15.879Z",
           "source": "existing code"
@@ -337,36 +387,36 @@
     }
   },
   "layouts": {
-    "PageContainer(NavBar, PageBody(ResizablePanelGroup(ResizablePanel \u00d72)))": {
+    "PageContainer(NavBar, PageBody(ResizablePanelGroup(ResizablePanel ×2)))": {
       "status": "approved",
-      "approvedBy": "Panos",
-      "approvedAt": "2026-12-01T13:17:15.879Z",
-      "source": "existing code",
       "name": null,
       "examples": [
         "apps/webapp/app/routes/run.tsx"
-      ]
+      ],
+      "approvedBy": "Panos",
+      "approvedAt": "2026-12-01T13:17:15.879Z",
+      "source": "existing code"
     },
     "PageContainer(NavBar, PageBody)": {
       "status": "approved",
-      "approvedBy": "Panos",
-      "approvedAt": "2026-12-01T13:17:15.879Z",
-      "source": "existing code",
       "name": null,
       "examples": [
         "apps/webapp/app/routes/runs.tsx",
         "apps/webapp/app/routes/tasks.tsx"
-      ]
+      ],
+      "approvedBy": "Panos",
+      "approvedAt": "2026-12-01T13:17:15.879Z",
+      "source": "existing code"
     },
     "PageContainer(NavBar, PageBody(MainCenteredContainer))": {
       "status": "approved",
-      "approvedBy": "Panos",
-      "approvedAt": "2026-12-01T13:17:15.879Z",
-      "source": "existing code",
       "name": null,
       "examples": [
         "apps/webapp/app/routes/settings.tsx"
-      ]
+      ],
+      "approvedBy": "Panos",
+      "approvedAt": "2026-12-01T13:17:15.879Z",
+      "source": "existing code"
     }
   },
   "componentsDir": "apps/webapp/app/components/primitives"
