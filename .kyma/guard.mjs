@@ -317,8 +317,20 @@ export function guard(files, patterns, { designed = [], overrides = [], author =
     const src = f.source?.split('\n') ?? [];
     const code = [...new Set(items.flatMap((i) => i.lines))].sort((a, b) => a - b).slice(0, 8).map((l) => ({ line: l, text: (src[l - 1] ?? '').trim().slice(0, 160) }));
     const row = { file: f.path, lines: lines.length ? lines : [1], missing, items, code, notes };
+    // Designed clears what a design answers (behaviour, layout, a shared part's change), never appearance:
+    // designed means designed in Figma and built with the system's tokens (docs/host-patterns.md).
     if (work && work.driftClean !== false) {
-      Object.assign(row, { status: 'designed', why: `Designed in the Figma frame${work.frames.length > 1 ? 's' : ''} ${work.frames.join(', ')}.`, figma: work.urls ?? [] });
+      const frames = `the Figma frame${work.frames.length > 1 ? 's' : ''} ${work.frames.join(', ')}`;
+      const looks = items.filter((i) => i.kind === 'appearance');
+      if (!looks.length) Object.assign(row, { status: 'designed', why: `Designed in ${frames}.`, figma: work.urls ?? [] });
+      else {
+        row.items = looks; row.missing = looks.map((i) => i.why);
+        row.lines = [...new Set(looks.flatMap((i) => i.lines))].sort((a, b) => a - b);
+        const o = accepted.find((x) => !x.file || x.file === f.path || f.path.endsWith(`/${x.file}`));
+        const first = `Designed in ${frames}, but ${looks[0].why.replace(/^Appearance: /, 'its appearance: ')}${looks.length > 1 ? ` (and ${looks.length - 1} more)` : ''}.`;
+        if (o) Object.assign(row, { status: 'overridden', why: `${first} Overridden by ${o.name}: "${o.reason}"`, override: o, figma: work.urls ?? [] });
+        else Object.assign(row, { status: 'needs-design', why: first, figma: work.urls ?? [] });
+      }
     } else if (missing.length) {
       const why = [...new Set(items.flatMap((i) => i.lines))].sort((a, b) => a - b);
       if (why.length) row.lines = why; // the lines that need design, not every changed line
