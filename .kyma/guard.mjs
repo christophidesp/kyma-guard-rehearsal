@@ -283,6 +283,8 @@ export function guard(files, patterns, { designed = [], overrides = [], author =
     if (work && work.driftClean !== false) {
       Object.assign(row, { status: 'designed', why: `Matches the Figma frame${work.frames.length > 1 ? 's' : ''} ${work.frames.join(', ')}.` });
     } else if (missing.length) {
+      const why = [...new Set(items.flatMap((i) => i.lines))].sort((a, b) => a - b);
+      if (why.length) row.lines = why; // the lines that need design, not every changed line
       const o = accepted.find((x) => !x.file || x.file === f.path || f.path.endsWith(`/${x.file}`));
       const first = missing[0] + (missing.length > 1 ? ` (and ${missing.length - 1} more)` : '') + '.';
       if (o) {
@@ -325,6 +327,11 @@ export function resultData(r) {
     rows: r.rows.map(({ file, status, why, lines, missing, items, code, override }) => ({ file, status, why, lines: [...lines], missing, items: items ?? [], code: code ?? [], override: override ?? null })),
     refused: r.refused.map(({ by, why, file }) => ({ by, why, file })), ask: r.deciders.ask?.name ?? null };
 }
+/** A "This is wrong" report (d-04): "/kyma wrong File.tsx: what the check got wrong". */
+export function parseWrong(body) {
+  const m = String(body ?? '').match(/^\/kyma wrong(?:\s+([\w./-]+\.tsx|all))?\s*[:\-—]\s*([\s\S]+)$/m);
+  return m ? { file: !m[1] || m[1] === 'all' ? null : m[1], text: m[2].trim() } : null;
+}
 /** The result a guard comment carries, or null. */
 export function readResult(body) {
   const m = String(body ?? '').match(/<!-- kyma-guard-result ([A-Za-z0-9+/=]+) -->/);
@@ -360,7 +367,8 @@ export function commentMarkdown(result, { repoUrl = null, sha = null, patternsUr
   if (n) {
     L.push(`Urgent fix? Ask ${askName} to override; it takes one sentence.`);
     L.push(`${ask?.name ?? 'The designer'} overrides with a comment: \`/kyma override <File.tsx or all>: <why this can merge without design>\`.`);
-    if (wrongUrl) L.push(`Is this wrong? [This is wrong](${wrongUrl}): it goes to the designer and does not unblock the PR.`);
+    L.push(wrongUrl ? `Is this wrong? [This is wrong](${wrongUrl}): it goes to the designer and does not unblock the PR.`
+      : 'Is this wrong? Comment `/kyma wrong <File.tsx>: <what the check got wrong>`. It goes to the designer and does not unblock the PR.');
     L.push('');
   }
   for (const x of result.refused) L.push(`> Override by @${x.by} not accepted: ${x.why}.`);
