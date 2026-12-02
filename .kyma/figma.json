@@ -17,6 +17,21 @@
       "driftClean": null,
       "linkedAt": "2026-12-02T11:17:44.486Z",
       "linkedBy": "Panos"
+    },
+    "pr-18": {
+      "pr": 18,
+      "files": [
+        "apps/webapp/app/components/primitives/Paragraph.tsx"
+      ],
+      "frames": {
+        "Type / Header2, warning": "1:21"
+      },
+      "urls": [
+        "https://www.figma.com/design/XeDjaYTEA2Q6Wgga6NnFjo/Relay-%E2%80%94-Kyma-guard-rehearsal?node-id=1-21&t=lL4nxXtqqcp72pwm-1"
+      ],
+      "driftClean": null,
+      "linkedAt": "2026-12-02T12:04:46.876Z",
+      "linkedBy": "Panos"
     }
   },
   "collection": "VariableCollectionId:1:2",
