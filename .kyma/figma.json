@@ -49,13 +49,87 @@
         "findings": [
           {
             "severity": "warning",
-            "where": "Figma \"Type / Header2\" \u203a Type / Header2 / Header2",
+            "where": "Figma \"Type / Header2\" › Type / Header2 / Header2",
             "message": "Figma shows Header2 in text-text-bright; the code's Header2 uses text-warning."
           },
           {
             "severity": "warning",
-            "where": "Figma \"Type / Header2\" \u203a Type / Header2 (light) / Header2",
+            "where": "Figma \"Type / Header2\" › Type / Header2 (light) / Header2",
             "message": "Figma shows Header2 in text-text-bright; the code's Header2 uses text-warning."
+          }
+        ]
+      }
+    },
+    "pr-3": {
+      "pr": 3,
+      "files": [
+        "apps/webapp/app/routes/schedules.tsx"
+      ],
+      "frames": {
+        "Type / Header2 (light)": "1:21",
+        "Type / Header2, warning": "1:21"
+      },
+      "urls": [
+        "https://www.figma.com/design/XeDjaYTEA2Q6Wgga6NnFjo/Relay-%E2%80%94-Kyma-guard-rehearsal?node-id=1-21&t=lL4nxXtqqcp72pwm-1"
+      ],
+      "driftClean": false,
+      "linkedAt": "2026-12-02T12:47:34.040Z",
+      "linkedBy": "Panos",
+      "drift": {
+        "clean": false,
+        "checkedAt": "2026-12-02T12:47:37.702Z",
+        "snapshotTakenAt": "2026-12-02T12:47:35.189Z",
+        "ref": "pull/3/head",
+        "frames": [
+          "1:21",
+          "1:21"
+        ],
+        "files": {
+          "apps/webapp/app/routes/schedules.tsx": "92016ffd32965bb462d152189d7f8ceb4aec5e44"
+        },
+        "errors": 0,
+        "warnings": 40,
+        "notes": 13,
+        "findings": [
+          {
+            "severity": "warning",
+            "where": "Figma \"Type / Header2\" › Type / Header2",
+            "message": "Figma uses bg-background-bright; the code does not."
+          },
+          {
+            "severity": "warning",
+            "where": "Figma \"Type / Header2\" › Type / Header2",
+            "message": "Figma uses border-grid-bright; the code does not."
+          },
+          {
+            "severity": "warning",
+            "where": "Figma \"Type / Header2\" › Type / Header2 / Header2",
+            "message": "Figma uses text-text-bright; the code does not."
+          },
+          {
+            "severity": "warning",
+            "where": "Figma \"Type / Header2\" › Type / Header2 / Paragraph (small/dimmed)",
+            "message": "Figma uses text-text-dimmed; the code does not."
+          },
+          {
+            "severity": "warning",
+            "where": "Figma \"Type / Header2\" › Type / Header2, warning",
+            "message": "Figma uses bg-background-bright; the code does not."
+          },
+          {
+            "severity": "warning",
+            "where": "Figma \"Type / Header2\" › Type / Header2, warning",
+            "message": "Figma uses border-grid-bright; the code does not."
+          },
+          {
+            "severity": "warning",
+            "where": "Figma \"Type / Header2\" › Type / Header2, warning / Header2",
+            "message": "Figma uses text-warning; the code does not."
+          },
+          {
+            "severity": "warning",
+            "where": "Figma \"Type / Header2\" › Type / Header2, warning / Paragraph (small/dimmed)",
+            "message": "Figma uses text-text-dimmed; the code does not."
           }
         ]
       }
