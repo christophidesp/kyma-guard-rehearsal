@@ -34,5 +34,6 @@
     "npm run typecheck",
     "npm run dev (http://localhost:5173)"
   ],
-  "repoUrl": "https://github.com/christophidesp/kyma-guard-rehearsal"
+  "repoUrl": "https://github.com/christophidesp/kyma-guard-rehearsal",
+  "defaultTheme": "dark"
 }

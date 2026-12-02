@@ -1,0 +1,6 @@
+{
+  "$description": "Relay's Figma file for the design-check rehearsal (in Panos's Pro team). Holds Relay's semantic colours as variables (npm run host -- figma-tokens rehearsal) and the frames designed work links to. work: designed work, by slug; pr-<n> entries cover that pull request only.",
+  "fileKey": "XeDjaYTEA2Q6Wgga6NnFjo",
+  "fileUrl": "https://www.figma.com/design/XeDjaYTEA2Q6Wgga6NnFjo",
+  "work": {}
+}
