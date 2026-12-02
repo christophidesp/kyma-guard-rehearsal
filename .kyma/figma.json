@@ -29,9 +29,36 @@
       "urls": [
         "https://www.figma.com/design/XeDjaYTEA2Q6Wgga6NnFjo/Relay-%E2%80%94-Kyma-guard-rehearsal?node-id=1-21&t=lL4nxXtqqcp72pwm-1"
       ],
-      "driftClean": null,
+      "driftClean": false,
       "linkedAt": "2026-12-02T12:04:46.876Z",
-      "linkedBy": "Panos"
+      "linkedBy": "Panos",
+      "drift": {
+        "clean": false,
+        "checkedAt": "2026-12-02T12:14:59.595Z",
+        "snapshotTakenAt": "2026-12-02T12:13:23.160Z",
+        "ref": "pull/18/head",
+        "frames": [
+          "1:21"
+        ],
+        "files": {
+          "apps/webapp/app/components/primitives/Paragraph.tsx": "6971585d63d4ea73197dce74193603b124a46ba0"
+        },
+        "errors": 0,
+        "warnings": 2,
+        "notes": 0,
+        "findings": [
+          {
+            "severity": "warning",
+            "where": "Figma \"Type / Header2\" \u203a Type / Header2 / Header2",
+            "message": "Figma shows Header2 in text-text-bright; the code's Header2 uses text-warning."
+          },
+          {
+            "severity": "warning",
+            "where": "Figma \"Type / Header2\" \u203a Type / Header2 (light) / Header2",
+            "message": "Figma shows Header2 in text-text-bright; the code's Header2 uses text-warning."
+          }
+        ]
+      }
     }
   },
   "collection": "VariableCollectionId:1:2",
@@ -40,5 +67,25 @@
     "Type / Header2, warning": "1:25",
     "Type / Header2 (light)": "1:28",
     "Type / Header2, warning (light)": "1:31"
+  },
+  "variables": {
+    "VariableID:1:3": "color/white",
+    "VariableID:1:4": "color/background-deep",
+    "VariableID:1:5": "color/background-dimmed",
+    "VariableID:1:6": "color/background-bright",
+    "VariableID:1:7": "color/background-hover",
+    "VariableID:1:8": "color/background-raised",
+    "VariableID:1:9": "color/grid-bright",
+    "VariableID:1:10": "color/text-bright",
+    "VariableID:1:11": "color/text-dimmed",
+    "VariableID:1:12": "color/text-faint",
+    "VariableID:1:13": "color/text-link",
+    "VariableID:1:14": "color/accent-fill",
+    "VariableID:1:15": "color/success",
+    "VariableID:1:16": "color/warning",
+    "VariableID:1:17": "color/error",
+    "VariableID:1:18": "color/pending",
+    "VariableID:1:19": "color/runs",
+    "VariableID:1:20": "color/tasks"
   }
 }
