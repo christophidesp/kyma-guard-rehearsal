@@ -291,7 +291,7 @@ export function acceptOverrides(overrides, patterns, { author, now = new Date() 
  * The whole check. files: [{ path (repo-relative), facts, changed: Set|'all', baseLayout? }].
  * designed: [{ name, frames: [names], files: [paths], driftClean: boolean|null }].
  */
-export function guard(files, patterns, { designed = [], overrides = [], author = null, commit = '', now = new Date(), followUpDays = 14, kymaChanged = false } = {}) {
+export function guard(files, patterns, { designed = [], overrides = [], author = null, commit = '', now = new Date(), followUpDays = 14, kymaChanged = false, prNumber = null } = {}) {
   const { ok: accepted, refused } = acceptOverrides(overrides, patterns, { author, now });
   const rows = [];
   for (const f of files) {
@@ -304,7 +304,8 @@ export function guard(files, patterns, { designed = [], overrides = [], author =
     const notes = (f.appearance ?? []).filter((a) => !BLOCKING_APPEARANCE.has(a.rule)).map((a) => ({ line: a.line, message: a.message, fix: a.fix, area: a.area }));
     const lines = [...new Set([...j.uses.flatMap((u) => u.lines), ...(j.layout ? [] : [])])].sort((a, b) => a - b);
     if (!j.uses.length && !j.layout && !notes.length) continue; // no UI on the changed lines
-    const work = designed.find((w) => (w.files ?? []).includes(f.path));
+    // Frames linked for a pull request cover that pull request only; a handoff's frames cover the file.
+    const work = designed.find((w) => (w.files ?? []).includes(f.path) && (w.pr == null || w.pr === prNumber));
     // Named capabilities first ("Table: column resizing"), then hand-built parts, layouts, then raw props.
     const RANK = { 'part-change': 0, capability: 0, 'hand-built': 1, appearance: 2, composition: 3, prop: 4 };
     const missing = [...j.uses.filter((u) => !u.ok).sort((a, b) => (RANK[a.kind] ?? 2) - (RANK[b.kind] ?? 2)).map((u) => u.why), ...(j.layout && !j.layout.ok ? [j.layout.why] : [])]
@@ -317,7 +318,7 @@ export function guard(files, patterns, { designed = [], overrides = [], author =
     const code = [...new Set(items.flatMap((i) => i.lines))].sort((a, b) => a - b).slice(0, 8).map((l) => ({ line: l, text: (src[l - 1] ?? '').trim().slice(0, 160) }));
     const row = { file: f.path, lines: lines.length ? lines : [1], missing, items, code, notes };
     if (work && work.driftClean !== false) {
-      Object.assign(row, { status: 'designed', why: `Matches the Figma frame${work.frames.length > 1 ? 's' : ''} ${work.frames.join(', ')}.` });
+      Object.assign(row, { status: 'designed', why: `Designed in the Figma frame${work.frames.length > 1 ? 's' : ''} ${work.frames.join(', ')}.`, figma: work.urls ?? [] });
     } else if (missing.length) {
       const why = [...new Set(items.flatMap((i) => i.lines))].sort((a, b) => a - b);
       if (why.length) row.lines = why; // the lines that need design, not every changed line
@@ -555,7 +556,7 @@ async function ci() {
   // Only the files that hold approvals: changing the guard's own code, like the workflow, is a matter for
   // code review (protect .kyma/ and .github/ with CODEOWNERS).
   if (installedOnBase) try { touchesKyma = execFileSync('git', ['-C', root, 'diff', '--name-only', `origin/${pr.base.ref}...HEAD`, '--', '.kyma/patterns.json', '.kyma/figma.json'], { encoding: 'utf8' }).trim().length > 0; } catch { /* first install */ }
-  const designed = Object.entries(figma.work ?? {}).map(([name, w]) => ({ name, frames: Object.keys(w.frames ?? {}), files: w.files ?? [], driftClean: w.driftClean ?? null }));
+  const designed = Object.entries(figma.work ?? {}).map(([name, w]) => ({ name, frames: Object.keys(w.frames ?? {}), urls: w.urls ?? [], files: w.files ?? [], driftClean: w.driftClean ?? null, pr: w.pr ?? null }));
   const files = prepare(root, `origin/${pr.base.ref}`, patterns, host);
   const comments = [];
   for (let page = 1; page < 20; page++) { const c = await gh(`${api}/issues/${pr.number}/comments?per_page=100&page=${page}`); comments.push(...c); if (c.length < 100) break; }
@@ -564,7 +565,7 @@ async function ci() {
   for (let page = 1; page < 20; page++) { const r = await gh(`${api}/pulls/${pr.number}/reviews?per_page=100&page=${page}`); if (!Array.isArray(r)) break; reviews.push(...r); if (r.length < 100) break; }
   const overrides = [...comments.map((c) => ({ body: c.body, by: c.user.login, at: c.created_at })), ...reviews.map((r) => ({ body: r.body, by: r.user.login, at: r.submitted_at }))]
     .map((c) => { const o = parseOverride(c.body); return o && { ...o, by: c.by, at: c.at }; }).filter(Boolean);
-  const result = guard(files, patterns, { designed, overrides, author: pr.user.login, commit: pr.head.sha, kymaChanged: touchesKyma });
+  const result = guard(files, patterns, { designed, overrides, author: pr.user.login, commit: pr.head.sha, kymaChanged: touchesKyma, prNumber: pr.number });
   const repoUrl = `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}`;
   const md = commentMarkdown(result, { repoUrl, sha: pr.head.sha, patternsUrl: patterns.patternsUrl ?? `${repoUrl}/blob/${pr.base.ref}/.kyma/patterns.json` });
   // The status is what branch protection reads, so a comment GitHub refuses (permissions, a fork) never
