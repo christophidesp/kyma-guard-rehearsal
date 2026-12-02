@@ -8,5 +8,5 @@ export function Paragraph({ variant = 'base', children }: { variant?: keyof type
 }
 
 export function Header2({ children }: { children: ReactNode }) {
-  return <h2 className="text-base font-medium text-warning">{children}</h2>;
+  return <h2 className="text-base font-medium text-amber-500 ">{children}</h2>;
 }
