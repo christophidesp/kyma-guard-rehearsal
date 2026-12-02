@@ -3,7 +3,8 @@
 This folder is installed by [Kyma](https://github.com/christophidesp/kyma) (`npm run host -- install-guard`).
 On every pull request, the **Design check** looks at the UI the pull request changes and says, per file:
 
-- **Designed**: the file is covered by frames in the team's Figma file (`figma.json`).
+- **Designed**: the file is covered by frames in the team's Figma file (`figma.json`), and Kyma checked
+  those frames against this exact code.
 - **Approved pattern**: it only uses patterns the designer approved (`patterns.json`): parts such as Table
   with their capabilities (sorting, row menu…), and page layouts.
 - **Needs design**: something new, for example `Table: column resizing is not an approved pattern yet`.

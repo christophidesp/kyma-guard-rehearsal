@@ -17,6 +17,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 import { checkSource, voiceNouns } from './check.js';
 
 // ---------- TypeScript, from the host or from .kyma/.deps ----------
@@ -307,7 +308,7 @@ export function guard(files, patterns, { designed = [], overrides = [], author =
     // Frames linked for a pull request cover that pull request only; a handoff's frames cover the file.
     const work = designed.find((w) => (w.files ?? []).includes(f.path) && (w.pr == null || w.pr === prNumber));
     // Named capabilities first ("Table: column resizing"), then hand-built parts, layouts, then raw props.
-    const RANK = { 'part-change': 0, capability: 0, 'hand-built': 1, appearance: 2, composition: 3, prop: 4 };
+    const RANK = { drift: 0, 'drift-stale': 0, 'drift-unchecked': 0, 'part-change': 0, capability: 0, 'hand-built': 1, appearance: 2, composition: 3, prop: 4 };
     const missing = [...j.uses.filter((u) => !u.ok).sort((a, b) => (RANK[a.kind] ?? 2) - (RANK[b.kind] ?? 2)).map((u) => u.why), ...(j.layout && !j.layout.ok ? [j.layout.why] : [])]
       .sort((a, b) => (/^Page layout/.test(a) ? 2 : 0) - (/^Page layout/.test(b) ? 2 : 0));
     const flag = f.facts.flagged ? 'Behind a feature flag: still checked. ' : '';
@@ -319,7 +320,20 @@ export function guard(files, patterns, { designed = [], overrides = [], author =
     const row = { file: f.path, lines: lines.length ? lines : [1], missing, items, code, notes };
     // Designed clears what a design answers (behaviour, layout, a shared part's change), never appearance:
     // designed means designed in Figma and built with the system's tokens (docs/host-patterns.md).
-    if (work && work.driftClean !== false) {
+    // Linked frames count once Kyma checked them against this code (host drift-check): clean, and the
+    // file unchanged since. Until then the work is not designed yet; what is wrong is said plainly.
+    const d = work?.drift ?? (work?.driftClean != null ? { clean: work.driftClean } : null);
+    const checked = work && d?.clean === true && (!d.files?.[f.path] || !f.blob || d.files[f.path] === f.blob);
+    if (work && !checked) {
+      const names = work.frames.join(', ');
+      const kind = !d ? 'drift-unchecked' : d.clean === false ? 'drift' : 'drift-stale';
+      const why = kind === 'drift-unchecked' ? `The Figma frame${work.frames.length > 1 ? 's' : ''} ${names} ${work.frames.length > 1 ? 'are' : 'is'} linked but not yet checked against the code`
+        : kind === 'drift' ? `The Figma frames and the code differ: ${(d.findings?.[0]?.message ?? 'see the drift check').replace(/\.$/, '')}${(d.findings?.length ?? 0) > 1 ? ` (and ${d.findings.length - 1} more)` : ''}`
+        : 'The code changed after it was checked against the Figma frames';
+      const item = { kind, why, lines: [], findings: d?.findings ?? [] };
+      items.unshift(item); missing.unshift(why);
+    }
+    if (work && checked) {
       const frames = `the Figma frame${work.frames.length > 1 ? 's' : ''} ${work.frames.join(', ')}`;
       const looks = items.filter((i) => i.kind === 'appearance');
       if (!looks.length) Object.assign(row, { status: 'designed', why: `Designed in ${frames}.`, figma: work.urls ?? [] });
@@ -341,7 +355,7 @@ export function guard(files, patterns, { designed = [], overrides = [], author =
         const owner = o.owner ?? decidersToday(patterns, now).designer?.name ?? o.name;
         Object.assign(row, { status: 'overridden', why: `${flag}${first} Overridden by ${o.name}: "${o.reason}" Follow up by ${shortDate(due)}, owner ${owner}.`, override: { ...o, followUpBy: due, owner } });
       } else Object.assign(row, { status: 'needs-design', why: `${flag}${first}` });
-      if (work && work.driftClean === false) row.why = `The Figma frames and the code differ. ${row.why}`;
+      if (work) row.figma = work.urls ?? [];
     } else {
       const parts = {};
       for (const u of j.uses) if (u.ok) { (parts[u.part] ??= { caps: new Set(), note: u.note }); if (u.capability) parts[u.part].caps.add(u.capability); if (u.note) parts[u.part].note = u.note; }
@@ -422,6 +436,9 @@ export function commentMarkdown(result, { repoUrl = null, sha = null, patternsUr
   for (const r of result.rows.filter((x) => x.status === 'needs-design')) {
     // Every reason, each with what fixes it; a single reason keeps the short form.
     const fixOf = (it) => (it.kind === 'appearance' ? `${it.fix ?? 'Use the system\'s tokens'}, or ask ${askName} to override.`
+      : it.kind === 'drift-unchecked' ? `${askName} checks the frames against the code in Kyma Studio (Check against Figma).`
+      : it.kind === 'drift' ? `Change the code or the frames so they match, then check again; or ask ${askName} to override.`
+      : it.kind === 'drift-stale' ? `${askName} checks the frames against the new code in Kyma Studio.`
       : it.kind === 'part-change' ? `Undo the change to the part, or have it designed: ${askName} links the Figma frames, or overrides.`
       : it.kind === 'hand-built' ? `Use the part instead, or ask ${askName} to override.`
       : `Remove or replace it, or ask ${askName} to approve it as a pattern, or to override.`);
@@ -518,6 +535,12 @@ export function appearanceOf(rel, src, changed, host, { isPart = false } = {}) {
   return all.filter((f) => f.area === 'system' && f.rule !== 'raw-element' && (changed === 'all' || changed.has(f.line)))
     .map(({ line, rule, area, message, fix, severity }) => ({ line, rule, area, message, fix, severity }));
 }
+/** Git's blob id for a file's content: a drift check records it, so the guard knows the code it checked. */
+export function blobSha(src) {
+  const buf = Buffer.from(src, 'utf8');
+  return createHash('sha1').update(`blob ${buf.length}\0`).update(buf).digest('hex');
+}
+
 export function prepare(root, base, patterns, host = null) {
   const { files, baseSrc } = changedFiles(root, base);
   const out = [];
@@ -532,7 +555,7 @@ export function prepare(root, base, patterns, host = null) {
     // A new file: every line is new, and its layout is judged.
     const source = fs.readFileSync(abs, 'utf8');
     const ch = before == null ? 'all' : changed;
-    out.push({ path: rel, facts: f, source, changed: ch, baseLayout: before == null ? null : baseLayout, isPart, appearance: appearanceOf(rel, source, ch, host, { isPart }) });
+    out.push({ path: rel, facts: f, source, blob: blobSha(source), changed: ch, baseLayout: before == null ? null : baseLayout, isPart, appearance: appearanceOf(rel, source, ch, host, { isPart }) });
   }
   return out;
 }
@@ -568,7 +591,7 @@ async function ci() {
   // Only the files that hold approvals: changing the guard's own code, like the workflow, is a matter for
   // code review (protect .kyma/ and .github/ with CODEOWNERS).
   if (installedOnBase) try { touchesKyma = execFileSync('git', ['-C', root, 'diff', '--name-only', `origin/${pr.base.ref}...HEAD`, '--', '.kyma/patterns.json', '.kyma/figma.json'], { encoding: 'utf8' }).trim().length > 0; } catch { /* first install */ }
-  const designed = Object.entries(figma.work ?? {}).map(([name, w]) => ({ name, frames: Object.keys(w.frames ?? {}), urls: w.urls ?? [], files: w.files ?? [], driftClean: w.driftClean ?? null, pr: w.pr ?? null }));
+  const designed = Object.entries(figma.work ?? {}).map(([name, w]) => ({ name, frames: Object.keys(w.frames ?? {}), urls: w.urls ?? [], files: w.files ?? [], driftClean: w.driftClean ?? null, drift: w.drift ?? null, pr: w.pr ?? null }));
   const files = prepare(root, `origin/${pr.base.ref}`, patterns, host);
   const comments = [];
   for (let page = 1; page < 20; page++) { const c = await gh(`${api}/issues/${pr.number}/comments?per_page=100&page=${page}`); comments.push(...c); if (c.length < 100) break; }
