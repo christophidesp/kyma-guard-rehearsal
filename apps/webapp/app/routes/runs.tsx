@@ -13,6 +13,7 @@ const PAGE = 15;
 export default function Runs() {
   const [sort, setSort] = useState<SortDirection>('desc');
   const [page, setPage] = useState(1);
+  const [taskWidth, setTaskWidth] = useState(220);
   const sorted = useMemo(() => [...runs].sort((a, b) => (sort === 'asc' ? 1 : -1) * a.startedAt.localeCompare(b.startedAt)), [sort]);
   const shown = sorted.slice((page - 1) * PAGE, page * PAGE);
 
@@ -27,7 +28,7 @@ export default function Runs() {
           <TableHeader>
             <TableRow>
               <TableHeaderCell>Run</TableHeaderCell>
-              <TableHeaderCell>Task</TableHeaderCell>
+              <TableHeaderCell width={taskWidth} onResize={setTaskWidth}>Task</TableHeaderCell>
               <TableHeaderCell>Status</TableHeaderCell>
               <TableHeaderCell sortable sortDirection={sort} onSort={() => setSort(sort === 'asc' ? 'desc' : 'asc')}>Started</TableHeaderCell>
               <TableHeaderCell alignment="right">Duration</TableHeaderCell>
