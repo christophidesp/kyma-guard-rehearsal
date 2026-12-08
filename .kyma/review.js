@@ -43,6 +43,8 @@ export function collectCopy(screenIn) {
       case 'Card': add(p.title, 'heading', at); add(p.description, 'text', at); add(p.body, 'text', at);
         for (const k of [p.actions, ...(p.badges ?? []), ...(p.footer ?? []), ...(n.children ?? [])]) if (k) walk(k, at); break;
       case 'FileDrop': add(p.label, 'label', at); add(p.description, 'help', at); add(p.error, 'error', at); add(p.buttonLabel, 'button', at); break;
+      case 'SideNav': add(p.label, 'label', at); for (const k of [p.header, p.footer]) if (k) walk(k, at); for (const sec of p.sections ?? []) { add(sec.title, 'heading', at); for (const it of sec.items ?? []) { add(it.label, 'link', at); add(it.badge, 'badge', at); } } break;
+      case 'Eclipse': add(p.label, 'label', at); for (const pt of p.points ?? []) { add(pt.label, 'button', at); add(pt.detail, 'text', at); } for (const k of n.children ?? []) walk(k, at); break;
       case 'Textarea': add(p.label, 'label', at); add(p.placeholder, 'placeholder', at); add(p.description, 'help', at); add(p.error, 'error', at); break;
       case 'StatTile': add(p.label, 'label', at); add(p.delta, 'text', at); if (p.chart) walk(p.chart, at); break;
       case 'Sparkline': add(p.label, 'description', at); break;
