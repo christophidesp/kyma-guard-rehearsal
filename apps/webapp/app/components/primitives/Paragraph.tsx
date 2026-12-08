@@ -7,6 +7,8 @@ export function Paragraph({ variant = 'base', children }: { variant?: keyof type
   return <p className={clsx(variants[variant])}>{children}</p>;
 }
 
-export function Header2({ children }: { children: ReactNode }) {
-  return <h2 className="text-base font-medium text-warning">{children}</h2>;
+const header2Tones = { default: 'text-text-bright', warning: 'text-warning' } as const;
+
+export function Header2({ tone = 'default', children }: { tone?: keyof typeof header2Tones; children: ReactNode }) {
+  return <h2 className={clsx('text-base font-medium', header2Tones[tone])}>{children}</h2>;
 }
