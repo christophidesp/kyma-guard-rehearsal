@@ -45,6 +45,8 @@ export function normalizeNode(node, parent) {
     node.children = slot.children;
     return node;
   }
+  // A SideNav's header and footer are nodes laid out in a column (they stretch, as in CSS).
+  if (node.type === 'component' && node.component === 'SideNav') for (const k of ['header', 'footer']) if (node.props?.[k] && typeof node.props[k] === 'object') normalizeNode(node.props[k], null);
   if (node.type === 'stack') {
     if (node.direction === 'column') delete node.direction;
     for (const k of ['gap', 'padding', 'paddingX', 'paddingY']) if (node[k] === 0) delete node[k];

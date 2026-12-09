@@ -1,7 +1,7 @@
 {
   "version": 1,
   "host": "rehearsal",
-  "asOf": "2026-12-02T11:56:01.681Z",
+  "asOf": "2026-12-09T12:18:40.801Z",
   "deciders": [
     {
       "name": "Panos",
@@ -417,6 +417,15 @@
       "approvedBy": "Panos",
       "approvedAt": "2026-12-01T13:17:15.879Z",
       "source": "existing code"
+    },
+    "PageContainer(NavBar, PageBody(ResizablePanelGroup(ResizablePanel ×3)))": {
+      "status": "approved",
+      "approvedBy": "Panos",
+      "approvedAt": "2026-12-09T12:18:40.801Z",
+      "source": "PR #4",
+      "examples": [
+        "apps/webapp/app/routes/usage.tsx"
+      ]
     }
   },
   "componentsDir": "apps/webapp/app/components/primitives"

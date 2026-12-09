@@ -2,7 +2,7 @@
 
 # Approved patterns
 
-What you can build in this repo without new design. The **Kyma / Design check** on every pull request uses exactly this list, read from the base branch. Last changed 2 Dec.
+What you can build in this repo without new design. The **Kyma / Design check** on every pull request uses exactly this list, read from the base branch. Last changed 9 Dec.
 
 **Who decides:** Panos (@christophidesp), designer.
 
@@ -91,4 +91,5 @@ A new page uses one of these arrangements of the layout parts. Another arrangeme
 | Run page layout | `PageContainer(NavBar, PageBody(ResizablePanelGroup(ResizablePanel ×2)))` | `apps/webapp/app/routes/run.tsx` | — |
 | Runs page layout | `PageContainer(NavBar, PageBody)` | `apps/webapp/app/routes/runs.tsx`, `apps/webapp/app/routes/tasks.tsx` | — |
 | Settings page layout | `PageContainer(NavBar, PageBody(MainCenteredContainer))` | `apps/webapp/app/routes/settings.tsx` | — |
+| Usage page layout | `PageContainer(NavBar, PageBody(ResizablePanelGroup(ResizablePanel ×3)))` | `apps/webapp/app/routes/usage.tsx` | — |
 
