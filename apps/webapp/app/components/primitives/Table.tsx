@@ -31,14 +31,16 @@ export function TableRow({ children, to }: { children: ReactNode; to?: string })
 export type SortDirection = 'asc' | 'desc' | null;
 
 /** A column header. Sortable columns take onSort and show the current direction. */
-export function TableHeaderCell({ children, sortable, sortDirection = null, onSort, alignment = 'left' }: {
+export function TableHeaderCell({ children, sortable, sortDirection = null, onSort, alignment = 'left', width, onResize }: {
   children: ReactNode; sortable?: boolean; sortDirection?: SortDirection; onSort?: () => void; alignment?: 'left' | 'right';
+  width?: number; onResize?: (width: number) => void;
 }) {
   const label = <>{children}{sortable && <span aria-hidden className="ml-1 text-text-faint">{sortDirection === 'asc' ? '↑' : sortDirection === 'desc' ? '↓' : '↕'}</span>}</>;
   return (
-    <th scope="col" aria-sort={sortDirection === 'asc' ? 'ascending' : sortDirection === 'desc' ? 'descending' : undefined}
+    <th scope="col" style={width ? { width } : undefined} aria-sort={sortDirection === 'asc' ? 'ascending' : sortDirection === 'desc' ? 'descending' : undefined}
       className={clsx('px-3 py-2 font-medium', alignment === 'right' ? 'text-right' : 'text-left')}>
       {sortable ? <button type="button" onClick={onSort} className="hover:text-text-bright">{label}</button> : label}
+      {onResize && <span role="separator" className="ml-2 inline-block h-4 w-1 cursor-col-resize bg-grid-bright" onMouseDown={(e) => { const x = e.clientX; const w = width ?? 160; const move = (m: MouseEvent) => onResize(Math.max(80, w + m.clientX - x)); window.addEventListener('mousemove', move); window.addEventListener('mouseup', () => window.removeEventListener('mousemove', move), { once: true }); }} />}
     </th>
   );
 }
